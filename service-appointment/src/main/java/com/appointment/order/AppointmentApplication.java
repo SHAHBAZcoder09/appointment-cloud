@@ -12,6 +12,11 @@ import org.springframework.cloud.openfeign.EnableFeignClients;
 @MapperScan("com.appointment.order.mapper")
 public class AppointmentApplication {
     public static void main(String[] args) {
+        System.setProperty("csp.sentinel.app.name", "service-appointment");
+        if (System.getProperty("csp.sentinel.dashboard.server") == null) {
+            System.setProperty("csp.sentinel.dashboard.server",
+                    System.getenv().getOrDefault("SENTINEL_DASHBOARD", "sentinel:8858"));
+        }
         SpringApplication.run(AppointmentApplication.class, args);
     }
 }
