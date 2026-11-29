@@ -36,7 +36,6 @@
     </div>
     <div v-else-if="!loading" class="empty-card">No appointments yet. Visit Specialists to book your first visit.</div>
 
-    <!-- SLIP 2: Thermal Paper Receipt -->
     <div v-if="receipt" class="modal-backdrop" @click.self="receipt = null">
       <div class="paper-receipt">
         <div :class="['stamp', receipt.status === 'BOOKED' ? 'ok' : 'void']">{{ receipt.status }}</div>

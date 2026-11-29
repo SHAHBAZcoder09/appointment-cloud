@@ -1,9 +1,7 @@
 target/
 **/target/
-front-end/node_modules/
+**/node_modules/
 *.log
 .env
 .idea/
 *.iml/
-.vscode/node_modules/
-**/node_modules/

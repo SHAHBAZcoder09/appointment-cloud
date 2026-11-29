@@ -1,6 +1,6 @@
 <template>
   <div>
-    <!-- Animated Image Hero + Live Nacos Config -->
+
     <div class="hero-panel">
       <div class="hero-bg-layer"></div>
       <div class="hero-scrim"></div>
@@ -12,8 +12,8 @@
             <span>{{ clinicConfig?.bookingNotice || 'Clinic booking is OPEN!' }}</span>
           </div>
           <h1 class="hero-title">
-            <span v-for="(w,i) in 'Board-Certified'.split(' ')" :key="'st1'+i" class="hover-word">{{ w }}</span><br />
-            <span><span v-for="(w,i) in 'Clinic Specialists.'.split(' ')" :key="'st2'+i" class="hover-word">{{ w }}</span></span>
+            <span v-for="(w,i) in words('Board-Certified')" :key="'st1'+i" class="hover-word">{{ w }}</span><br />
+            <span><span v-for="(w,i) in words('Clinic Specialists.')" :key="'st2'+i" class="hover-word">{{ w }}</span></span>
           </h1>
         </div>
         <div class="hero-metrics">
@@ -29,7 +29,6 @@
       </div>
     </div>
 
-    <!-- DeepSeek AI Triage Bar -->
     <form @submit.prevent="askAi" class="ai-bar">
       <span class="ai-badge">DeepSeek AI</span>
       <input v-model="symptoms" placeholder="Describe symptoms (e.g. skin rash, chest pain, child fever)..." class="ai-input" />
@@ -54,7 +53,6 @@
       </div>
     </div>
 
-    <!-- Admin Add Doctor Form -->
     <form v-if="showAdd && isAdmin" @submit.prevent="addDoctor" class="add-card">
       <input v-model="newDoc.doctorName" placeholder="Doctor Name (e.g. Dr. Ali)" required />
       <input v-model="newDoc.department" placeholder="Department" required />
@@ -68,7 +66,6 @@
     <p v-if="statusMsg" :class="['feedback', isError ? 'err' : 'ok']">{{ statusMsg }}</p>
     <p v-if="loading" style="color:#71717a;font-size:14px;">Loading specialists...</p>
 
-    <!-- Bento Doctor Cards -->
     <div class="doc-grid">
       <div v-for="(s, idx) in filtered" :key="s.id" class="doc-card" :style="{ animationDelay: (idx * 45) + 'ms' }">
         <div>
@@ -103,6 +100,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { words, lang } from '../i18n'
 
 const props = defineProps(['patient', 'token', 'isAdmin'])
 const emit = defineEmits(['booked'])
@@ -139,7 +137,7 @@ async function askAi() {
     const res = await fetch('http://localhost:7000/appointment/ai/recommend', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${props.token}` },
-      body: JSON.stringify({ symptoms: symptoms.value })
+      body: JSON.stringify({ symptoms: symptoms.value, lang: lang.value })
     })
     const data = await res.json()
     if (data.code === 200) { aiReply.value = data.data.advice; aiSource.value = data.data.source }

@@ -31,10 +31,26 @@ CREATE TABLE IF NOT EXISTS t_appointment (
 );
 
 INSERT INTO t_patient (username, password, name, phone, age)
-VALUES ('Denji', '12345', 'Denji', '13800001111', 26);
+SELECT 'Denji', '12345', 'Denji', '13800001111', 26
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'Denji');
 
 INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
-VALUES
-  ('Dr. Malik', 'Cardiology', '2026-11-22', '09:00-11:00', 10, 5, 50.00),
-  ('Dr. Sharry', 'Dermatology', '2026-11-22', '14:00-16:00', 8, 3, 35.00),
-  ('Dr. Nasir', 'Pediatrics', '2026-11-23', '09:00-11:00', 5, 1, 40.00);
+SELECT 'Dr. Malik', 'Cardiology', '2026-11-22', '09:00-11:00', 10, 5, 50.00
+WHERE NOT EXISTS (
+    SELECT 1 FROM t_schedule
+    WHERE doctor_name = 'Dr. Malik' AND schedule_date = '2026-11-22' AND time_slot = '09:00-11:00'
+);
+
+INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
+SELECT 'Dr. Sharry', 'Dermatology', '2026-11-22', '14:00-16:00', 8, 3, 35.00
+WHERE NOT EXISTS (
+    SELECT 1 FROM t_schedule
+    WHERE doctor_name = 'Dr. Sharry' AND schedule_date = '2026-11-22' AND time_slot = '14:00-16:00'
+);
+
+INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
+SELECT 'Dr. Nasir', 'Pediatrics', '2026-11-23', '09:00-11:00', 5, 1, 40.00
+WHERE NOT EXISTS (
+    SELECT 1 FROM t_schedule
+    WHERE doctor_name = 'Dr. Nasir' AND schedule_date = '2026-11-23' AND time_slot = '09:00-11:00'
+);

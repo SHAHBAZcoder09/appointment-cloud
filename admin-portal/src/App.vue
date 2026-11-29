@@ -3,9 +3,9 @@
     <header class="adm-nav-wrap">
       <div class="adm-nav">
         <div class="adm-brand" @click="admin && (tab = 'bookings')">
-          
+
           <span>N4 Admin Console</span>
-          
+
         </div>
 
         <nav v-if="admin" class="adm-links">
@@ -20,12 +20,13 @@
             <button @click="logout" class="adm-logout">Logout</button>
           </template>
           <a href="http://localhost:5173" class="adm-sub" style="text-decoration:none;color:#e4e4e7;">Patient Portal ↗</a>
+          <button @click="toggleLang" class="adm-sub adm-lang">{{ lang === 'en' ? '中文' : 'EN' }}</button>
         </div>
       </div>
     </header>
 
     <main class="adm-main">
-      <!-- Admin Login -->
+
       <div v-if="!admin" class="login-bento">
         <div class="hero-card">
           <div class="hero-bg"></div>
@@ -33,8 +34,8 @@
           <div class="hero-glow"></div>
           <div class="hero-inner">
             <span class="pill-glass">N4 Clinic Operations</span>
-            <h1><span v-for="(w,i) in 'Clinic Operations,'.split(' ')" :key="'h1a'+i" class="hover-word">{{ w }}</span><br /><span class="sub-line"><span v-for="(w,i) in 'centralized control.'.split(' ')" :key="'h1b'+i" class="hover-word">{{ w }}</span></span></h1>
-            <p><span v-for="(w,i) in 'Manage all patient appointments, doctor quotas, and live Spring Cloud Alibaba governance rules from one dedicated admin console.'.split(' ')" :key="'p'+i" class="hover-word">{{ w }}</span></p>
+            <h1><span v-for="(w,i) in words('Clinic Operations,')" :key="'h1a'+i" class="hover-word">{{ w }}</span><br /><span class="sub-line"><span v-for="(w,i) in words('centralized control.')" :key="'h1b'+i" class="hover-word">{{ w }}</span></span></h1>
+            <p><span v-for="(w,i) in words('Manage all patient appointments, doctor quotas, and live Spring Cloud Alibaba governance rules from one dedicated admin console.')" :key="'p'+i" class="hover-word">{{ w }}</span></p>
           </div>
         </div>
 
@@ -50,7 +51,6 @@
         </div>
       </div>
 
-      <!-- Tab 1: All Clinic Bookings -->
       <div v-else-if="tab === 'bookings'">
         <div class="hero-banner">
           <div class="hero-bg"></div>
@@ -92,7 +92,6 @@
         <div v-else class="empty-box">No appointments in TiDB Cloud yet.</div>
       </div>
 
-      <!-- Tab 2: Manage Specialists -->
       <div v-else-if="tab === 'doctors'">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
           <h2 style="margin:0;font-size:26px;letter-spacing:-0.02em;">Specialist Schedules</h2>
@@ -124,7 +123,6 @@
         </div>
       </div>
 
-      <!-- Tab 3: Governance Suite -->
       <div v-else-if="tab === 'governance'" class="gov-panel">
         <div class="hero-bg"></div>
         <div class="hero-scrim"></div>
@@ -149,7 +147,10 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onMounted } from 'vue'
+import { lang, toggleLang, initI18n, words } from './i18n'
+
+onMounted(() => initI18n())
 
 const admin = ref(null)
 const token = ref('')
@@ -166,7 +167,7 @@ const newDoc = reactive({ doctorName: '', department: '', scheduleDate: '2026-11
 const logs = ref([])
 
 const activeCount = computed(() => bookings.value.filter(b => b.status === 'BOOKED').length)
-function log(t) { logs.value.unshift(`[${new Date().toLocaleTimeString()}] ${t}`) }
+function log(t) { logs.value.unshift(`[${new Date().toLocaleTimeString('en-GB', { hour12: false })}] ${t}`) }
 
 async function login() {
   loading.value = true; loginErr.value = ''
@@ -264,6 +265,7 @@ async function testGateway() {
 .adm-tag { padding: 2px 7px; border-radius: 999px; background: rgba(232,108,44,0.25); color: #fdba74; font-size: 10px; }
 .adm-logout { padding: 7px 16px; border-radius: 999px; border: none; background: #e86c2c; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
 .adm-sub { padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 12px; }
+.adm-lang { border: 0; cursor: pointer; font-family: inherit; color: #e4e4e7; }
 .adm-main { width: min(92vw, 1520px); max-width: 1520px; margin: 0 auto; padding: 28px 24px 60px; }
 
 .login-bento { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
@@ -329,7 +331,7 @@ async function testGateway() {
 .full-hero-bg { position:fixed; inset:-12px; pointer-events:none; z-index:0; background:url("/hero-bg.jpg") center/cover no-repeat; animation:heroDrift 14s ease-in-out infinite; }
 .full-hero-scrim { position:fixed; inset:0; pointer-events:none; z-index:1; background:linear-gradient(155deg, rgba(20,18,17,0.42) 0%, rgba(55,42,35,0.28) 55%, rgba(190,90,34,0.42) 100%); }
 .n4-nav, .adm-nav { background:rgba(24,22,20,0.46) !important; backdrop-filter:blur(20px) saturate(140%); -webkit-backdrop-filter:blur(20px) saturate(140%); border:1px solid rgba(255,255,255,0.22); box-shadow:0 16px 40px rgba(0,0,0,0.25); }
-/* Empty glass popout cards */
+
 .hero-bg-layer, .hero-scrim, .hero-orange-glow, .hero-bg, .hero-glow { display:none !important; }
 .auth-hero, .auth-form-card, .hero-panel, .doc-card, .apt-card, .add-card, .empty-card, .modal-card, .ai-bar, .gov-bento, .hero-card, .hero-banner, .gov-panel, .login-card, .row-card, .add-grid, .empty-box { background:rgba(24,22,20,0.46) !important; backdrop-filter:blur(20px) saturate(140%); -webkit-backdrop-filter:blur(20px) saturate(140%); border:1px solid rgba(255,255,255,0.22) !important; box-shadow:0 20px 50px rgba(0,0,0,0.28) !important; color:#ffffff !important; }
 .doc-card:hover, .apt-card:hover, .row-card:hover { transform:translateY(-4px); border-color:rgba(255,255,255,0.38) !important; box-shadow:0 24px 56px rgba(0,0,0,0.36) !important; }

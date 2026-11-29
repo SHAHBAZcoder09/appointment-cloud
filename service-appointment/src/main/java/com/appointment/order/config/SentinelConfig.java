@@ -16,7 +16,7 @@ public class SentinelConfig {
         FlowRule rule = new FlowRule();
         rule.setResource("bookAppointment");
         rule.setGrade(RuleConstant.FLOW_GRADE_QPS);
-        rule.setCount(2); // Allow max 2 bookings per second; excess triggers 429
+        rule.setCount(2);
         FlowRuleManager.loadRules(Collections.singletonList(rule));
     }
 }

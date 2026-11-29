@@ -7,6 +7,7 @@ import com.appointment.order.client.ScheduleClient;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.annotation.Resource;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -29,15 +30,19 @@ public class AiController {
     private final ObjectMapper mapper = new ObjectMapper();
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
 
+    @Value("${DEEPSEEK_API_KEY:}")
+    private String deepseekApiKey;
+
     @PostMapping("/recommend")
     @SentinelResource(value = "aiRecommend", fallback = "aiFallback")
     public Result<Object> recommend(@RequestBody Map<String, String> body) throws Exception {
         String symptoms = body.getOrDefault("symptoms", "").trim();
+        boolean chinese = "zh".equals(body.getOrDefault("lang", "en"));
         if (symptoms.isEmpty()) {
-            return Result.fail(400, "Please describe your symptoms");
+            return Result.fail(400, chinese ? "请描述您的症状" : "Please describe your symptoms");
         }
 
-        String apiKey = System.getenv("DEEPSEEK_API_KEY");
+        String apiKey = deepseekApiKey;
         if (apiKey == null || apiKey.isBlank()) {
             throw new RuntimeException("DEEPSEEK_API_KEY not configured");
         }
@@ -51,7 +56,8 @@ public class AiController {
 
         String prompt = "You are a helpful clinic triage assistant at N4 Clinic. Available doctors: [" + doctors + "]. "
                 + "Patient symptoms: \"" + symptoms + "\". "
-                + "Recommend the best matching department and doctor in 2 short sentences. Be warm and clear.";
+                + "Recommend the best matching department and doctor in 2 short sentences. Be warm and clear. "
+                + "Answer in " + (chinese ? "Simplified Chinese." : "English.");
 
         String payload = mapper.writeValueAsString(Map.of(
                 "model", "deepseek-chat",
@@ -78,9 +84,10 @@ public class AiController {
     }
 
     public Result<Object> aiFallback(Map<String, String> body, Throwable ex) {
-        return Result.ok(Map.of(
-                "advice", "AI triage is currently busy (Sentinel fallback). For heart/chest issues pick Cardiology (Dr. Malik); for skin issues pick Dermatology (Dr. Sharry); for child care pick Pediatrics (Dr. Nasir).",
-                "source", "Sentinel Fallback"
-        ));
+        boolean chinese = body != null && "zh".equals(body.getOrDefault("lang", "en"));
+        String advice = chinese
+                ? "AI 分诊当前繁忙（Sentinel 降级）。心脏/胸部不适请选择心内科（Dr. Malik）；皮肤问题请选择皮肤科（Dr. Sharry）；儿童就诊请选择儿科（Dr. Nasir）。"
+                : "AI triage is currently busy (Sentinel fallback). For heart/chest issues pick Cardiology (Dr. Malik); for skin issues pick Dermatology (Dr. Sharry); for child care pick Pediatrics (Dr. Nasir).";
+        return Result.ok(Map.of("advice", advice, "source", "Sentinel Fallback"));
     }
 }

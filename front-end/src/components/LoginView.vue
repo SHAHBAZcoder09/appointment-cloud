@@ -9,8 +9,8 @@
         <div class="auth-badge parallax-soft" :style="softStyle">N4 Clinic Appointment System</div>
         <div class="parallax-main" :style="mainStyle">
           <h1 class="auth-hero-title">
-            <span v-for="(w,i) in 'Personalized care,'.split(' ')" :key="'lt1'+i" class="hover-word">{{ w }}</span><br />
-            <span><span v-for="(w,i) in 'without the wait.'.split(' ')" :key="'lt2'+i" class="hover-word">{{ w }}</span></span>
+            <span v-for="(w,i) in words('Personalized care,')" :key="'lt1'+i" class="hover-word">{{ w }}</span><br />
+            <span><span v-for="(w,i) in words('without the wait.')" :key="'lt2'+i" class="hover-word">{{ w }}</span></span>
           </h1>
           <p class="auth-hero-sub">
             Book board-certified specialists in seconds. Powered by microservices, live slot validation, and instant confirmation.
@@ -87,6 +87,7 @@
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
+import { words } from '../i18n'
 
 const emit = defineEmits(['logged-in'])
 const isRegister = ref(false)
@@ -97,7 +98,6 @@ const loading = ref(false)
 const msg = ref('')
 const isError = ref(false)
 
-// Smooth mouse-reactive parallax
 const heroRef = ref(null)
 const mx = ref(0)
 const my = ref(0)

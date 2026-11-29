@@ -3,7 +3,7 @@
     <header class="n4-nav-wrap">
       <div class="n4-nav">
         <div class="n4-brand" @click="goHome" :style="{ cursor: patient ? 'pointer' : 'default' }">
-          
+
           <span class="n4-brand-text">N4 Clinic</span>
         </div>
 
@@ -21,6 +21,7 @@
             </span>
             <button @click="logout" class="n4-pill-orange">Logout</button>
           </template>
+          <button @click="toggleLang" class="n4-pill-subtle">{{ lang === 'en' ? '中文' : 'EN' }}</button>
           <a href="http://localhost:5174" class="n4-pill-subtle" style="text-decoration:none;">Admin Console ↗</a>
         </div>
       </div>
@@ -38,6 +39,9 @@
 </template>
 
 <script setup>
+import { onMounted } from 'vue'
+import { lang, toggleLang, initI18n } from './i18n'
+onMounted(() => initI18n())
 import { ref, computed } from 'vue'
 import LoginView from './components/LoginView.vue'
 import ScheduleListView from './components/ScheduleListView.vue'
@@ -133,7 +137,7 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .full-hero-bg { position:fixed; inset:-12px; pointer-events:none; z-index:0; background:url("/hero-bg.jpg") center/cover no-repeat; animation:heroDrift 14s ease-in-out infinite; }
 .full-hero-scrim { position:fixed; inset:0; pointer-events:none; z-index:1; background:linear-gradient(155deg, rgba(20,18,17,0.42) 0%, rgba(55,42,35,0.28) 55%, rgba(190,90,34,0.42) 100%); }
 .n4-nav, .adm-nav { background:rgba(24,22,20,0.46) !important; backdrop-filter:blur(20px) saturate(140%); -webkit-backdrop-filter:blur(20px) saturate(140%); border:1px solid rgba(255,255,255,0.22); box-shadow:0 16px 40px rgba(0,0,0,0.25); }
-/* Empty glass popout cards */
+
 .hero-bg-layer, .hero-scrim, .hero-orange-glow, .hero-bg, .hero-glow { display:none !important; }
 .auth-hero, .auth-form-card, .hero-panel, .doc-card, .apt-card, .add-card, .empty-card, .modal-card, .ai-bar, .gov-bento, .hero-card, .hero-banner, .gov-panel, .login-card, .row-card, .add-grid, .empty-box { background:rgba(24,22,20,0.46) !important; backdrop-filter:blur(20px) saturate(140%); -webkit-backdrop-filter:blur(20px) saturate(140%); border:1px solid rgba(255,255,255,0.22) !important; box-shadow:0 20px 50px rgba(0,0,0,0.28) !important; color:#ffffff !important; }
 .doc-card:hover, .apt-card:hover, .row-card:hover { transform:translateY(-4px); border-color:rgba(255,255,255,0.38) !important; box-shadow:0 24px 56px rgba(0,0,0,0.36) !important; }

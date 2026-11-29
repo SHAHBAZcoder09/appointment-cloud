@@ -38,7 +38,7 @@
 import { ref } from 'vue'
 
 const logs = ref([])
-function log(text) { logs.value.unshift(`[${new Date().toLocaleTimeString()}] ${text}`) }
+function log(text) { logs.value.unshift(`[${new Date().toLocaleTimeString('en-GB', { hour12: false })}] ${text}`) }
 
 async function testLB() {
   const res = await fetch('http://localhost:7000/appointment/lb/port')

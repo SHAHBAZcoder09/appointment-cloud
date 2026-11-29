@@ -16,7 +16,7 @@ public class Appointment implements Serializable {
     private String appointmentNo;
     private Integer patientId;
     private Integer scheduleId;
-    private String status; // BOOKED, CANCELLED, EXPIRED
+    private String status;
     private LocalDateTime createTime;
 
     @TableField(exist = false)

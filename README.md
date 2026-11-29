@@ -1,63 +1,143 @@
-# N4 Clinic Appointment System (`appointment-cloud`)
+# N4 Clinic Appointment System
 
-A distributed clinic appointment booking system built with Spring Cloud Alibaba, TiDB Cloud, Redis, DeepSeek AI, and Vue 3.
+**Group N4** — SHAHBAZ AHMAD (`231091003`), RAHMAN MALIK ABDUL (`231091004`), SHAKEEL MUHAMMAD (`231091023`)
 
-- **Course:** Architecture-Based Software Development (`基于架构的软件开发`)
-- **Class:** Architecture-中国石油大学-留学生-2026
-- **Group N4:** SHAHBAZ AHMAD (`231091003`, Leader), RAHMAN MALIK ABDUL (`231091004`), SHAKEEL MUHAMMAD (`231091023`)
+## Stack
 
-## 1. Environment & Tech Stack
-- **JDK**: 17 | **Maven**: 3.9.6
-- **Spring Boot**: 3.0.2 | **Spring Cloud**: 2022.0.0 | **Spring Cloud Alibaba**: 2022.0.0.0
-- **Database**: TiDB Cloud (MySQL-compatible) + MyBatis-Plus 3.5.3.1 (init script: `db/init.sql`)
-- **Middleware (Docker)**: Nacos 2.3.2 (`8848`), Redis 7 (`6379`), Sentinel Dashboard 1.8.6 (`8858`)
-- **AI Integration**: DeepSeek Chat API (`POST /appointment/ai/recommend`) with Sentinel fallback
-- **Frontends**: Two independent Vue 3 + Vite portals (`front-end` on `5173`, `admin-portal` on `5174`)
+| Component | Version |
+| --- | --- |
+| JDK | 17 |
+| Maven | 3.9.6 |
+| Spring Boot | 3.0.2 |
+| Spring Cloud | 2022.0.0 |
+| Spring Cloud Alibaba | 2022.0.0.0 |
+| MyBatis-Plus | 3.5.3.1 |
+| Nacos | 2.3.2 |
+| Sentinel Dashboard | 1.8.6 |
+| Redis | 7 |
+| Vue | 3.4 |
+| Vite | 5 |
+| Database | TiDB Cloud (MySQL protocol) |
 
-## 2. Modules & Ports
+## Modules
+
 | Module | Role | Port |
 | --- | --- | --- |
-| `appointment-common` | Shared entities (`Patient`, `DoctorSchedule`, `Appointment`, `Result`, `BizException`) | — |
-| `service-patient` | Patient login (JWT), 10-digit phone registration, Redis cache (`@Cacheable`) | `8071`, `8072` |
-| `service-schedule` | Doctor schedules, slot deduction/release, Redis cache (`@Cacheable` / `@CacheEvict`), Nacos Config (`@RefreshScope`) | `8081` |
-| `service-appointment` | Booking consumer (OpenFeign, LoadBalancer, Sentinel `429`/`503`, DeepSeek AI triage) | `8091` |
-| `api-gateway` | Unified entry, CORS, global JWT auth filter | `7000` |
-| `front-end` | Patient Portal (Login/Register, AI Triage, Doctors, My Bookings + Receipt Slip) | `5173` |
-| `admin-portal` | Operations & Admin Console (All Bookings, Specialist Management, Governance Suite) | `5174` |
+| `appointment-common` | Shared entities and `Result` / `BizException` | — |
+| `service-patient` | Login, JWT, registration, Redis cache | 8071 / 8072 |
+| `service-schedule` | Doctor schedules, quota, cache, Nacos config | 8081 |
+| `service-appointment` | Booking flow, OpenFeign, LoadBalancer, Sentinel, DeepSeek | 8091 |
+| `api-gateway` | Routing, CORS, JWT filter | 7000 |
+| `front-end` | Patient portal | 5173 |
+| `admin-portal` | Admin console | 5174 |
 
-## 3. Startup Order
-1. Start Docker infrastructure: `docker compose up -d`
-2. Initialize TiDB Cloud tables using `db/init.sql`, and export environment variables:
+## Run
 
-    export TIDB_PASSWORD="your_tidb_password"
-    export DEEPSEEK_API_KEY="your_deepseek_api_key"
+### 1. Infrastructure
 
-3. In Nacos (`http://localhost:8848/nacos`), create config `service-schedule.yml` (`DEFAULT_GROUP`, YAML):
+```bash
+docker compose up -d
+```
 
-    booking:
-      open: true
-      notice: "Clinic booking is OPEN!"
+| Service | Address | Credentials |
+| --- | --- | --- |
+| Nacos | http://localhost:8848/nacos | nacos / nacos |
+| Sentinel | http://localhost:8858 | sentinel / sentinel |
+| Redis | localhost:6379 | — |
 
-4. Start backend services inside `appointment-backend`:
-   - `service-patient` (`8071`, optionally `8072` for LoadBalancer demo)
-   - `service-schedule` (`8081`)
-   - `service-appointment` (`8091`)
-   - `api-gateway` (`7000`)
-5. Start both frontends inside `appointment-frontend`:
-   - Patient Portal: `cd /workspace/front-end && npm install && npm run dev` (`http://localhost:5173`)
-   - Admin Console: `cd /workspace/admin-portal && npm install && npm run dev` (`http://localhost:5174`)
-6. Demo Accounts:
-   - **Admin (`:5174` & `:5173`)**: `Denji` / `12345`
-   - **Patients (`:5173`)**: Register a new account with a 10-digit phone number.
+### 2. Database
 
-## 4. API Endpoints & Governance Demo Paths
-- **Login / Register (Public)**: `POST /patient/login`, `POST /patient/register`
-- **Schedule List / Config (Public)**: `GET /schedule/findAll`, `GET /schedule/config`
-- **Add Schedule (JWT Protected)**: `POST /schedule/add`
-- **Book / Cancel Appointment (JWT Protected)**: `POST /appointment/book/{patientId}/{scheduleId}`, `POST /appointment/cancel/{id}`
-- **AI Doctor Recommender (JWT + Sentinel)**: `POST /appointment/ai/recommend`
-- **Gateway Auth Block Demo**: `GET http://localhost:7000/appointment/findAll` (without `Authorization` header -> `401`)
-- **Load Balancer Demo**: `GET http://localhost:7000/appointment/lb/port` (alternates `8071` / `8072`)
-- **Sentinel Rate Limit (`429`)**: Rapidly trigger `POST /appointment/book/...` (> 2 req/s) or use **2. Sentinel Burst** in Admin Console
-- **Sentinel Fallback (`503`)**: `GET http://localhost:7000/appointment/degrade/true`
-- **Redis Cache Check**: `redis-cli KEYS "*"` shows `patient::1` and `schedules::all`
+Run `db/init.sql` on the TiDB Cloud cluster.
+
+### 3. Nacos config
+
+Data ID `service-schedule.yml`, group `DEFAULT_GROUP`, format YAML:
+
+```yaml
+booking:
+  open: true
+  notice: "Clinic booking is OPEN!"
+```
+
+### 4. Backend
+
+```bash
+docker exec -it appointment-backend bash
+cd /workspace
+mvn -DskipTests install
+```
+
+Four terminals:
+
+```bash
+cd /workspace/service-patient     && mvn spring-boot:run
+cd /workspace/service-schedule    && mvn spring-boot:run
+cd /workspace/service-appointment && mvn spring-boot:run
+cd /workspace/api-gateway         && mvn spring-boot:run
+```
+
+Second patient instance (LoadBalancer demo):
+
+```bash
+cd /workspace/service-patient && mvn spring-boot:run -Dspring-boot.run.arguments=--server.port=8072
+```
+
+### 5. Frontend
+
+```bash
+docker exec -it appointment-frontend sh
+cd /workspace/front-end    && npm install && npm run dev
+cd /workspace/admin-portal && npm install && npm run dev
+```
+
+- Patient portal: http://localhost:5173
+- Admin console: http://localhost:5174
+
+## Environment
+
+`.env` in the project root:
+
+| Variable | Value |
+| --- | --- |
+| `TIDB_URL` | TiDB Cloud JDBC URL |
+| `TIDB_USERNAME` | TiDB Cloud user |
+| `TIDB_PASSWORD` | TiDB Cloud password |
+| `DEEPSEEK_API_KEY` | DeepSeek API key |
+| `NACOS_ADDR` | `nacos:8848` |
+| `SENTINEL_DASHBOARD` | `sentinel:8858` |
+| `REDIS_HOST` | `redis` |
+| `REDIS_PORT` | `6379` |
+
+## Accounts
+
+| Role | Username | Password |
+| --- | --- | --- |
+| Admin | `Denji` | `12345` |
+| Patient | register | — |
+
+## Endpoints
+
+| Method | Path | Auth |
+| --- | --- | --- |
+| POST | `/patient/login` | public |
+| POST | `/patient/register` | public |
+| GET | `/patient/find/{id}` | JWT |
+| GET | `/schedule/findAll` | public |
+| GET | `/schedule/config` | public |
+| POST | `/schedule/add` | JWT |
+| POST | `/appointment/book/{patientId}/{scheduleId}` | JWT |
+| POST | `/appointment/cancel/{id}` | JWT |
+| GET | `/appointment/list/{patientId}` | JWT |
+| GET | `/appointment/findAll` | JWT |
+| POST | `/appointment/ai/recommend` | JWT |
+
+## Governance demos
+
+| Feature | Action |
+| --- | --- |
+| Gateway auth | `GET /appointment/findAll` without `Authorization` → 401 |
+| LoadBalancer | `GET /appointment/lb/port` → alternates 8071 / 8072 |
+| Sentinel rate limit | > 2 bookings/second → 429 |
+| Sentinel fallback | `GET /appointment/degrade/true` → 503 |
+| Nacos config | `GET /schedule/config` → `booking.open` |
+| Cache | `redis-cli KEYS "*"` → `patient::1`, `schedules::all` |

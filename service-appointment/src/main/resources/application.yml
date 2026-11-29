@@ -4,15 +4,27 @@ server:
 spring:
   application:
     name: service-appointment
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
   datasource:
-    url: jdbc:mysql://gateway01.ap-southeast-1.prod.alicloud.tidbcloud.com:4000/appointment_db?useSSL=true&requireSSL=true&serverTimezone=UTC
+    url: ${TIDB_URL:jdbc:mysql://gateway01.ap-southeast-1.prod.alicloud.tidbcloud.com:4000/appointment_db?useSSL=true&requireSSL=true&serverTimezone=UTC}
     driver-class-name: com.mysql.cj.jdbc.Driver
-    username: 4C5m6Kv7a5u3vED.root
+    username: ${TIDB_USERNAME:4C5m6Kv7a5u3vED.root}
     password: ${TIDB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      idle-timeout: 180000
+      max-lifetime: 300000
+      keepalive-time: 60000
+      connection-timeout: 10000
+      validation-timeout: 5000
   cloud:
     nacos:
       discovery:
-        server-addr: nacos:8848
+        server-addr: ${NACOS_ADDR:nacos:8848}
     sentinel:
       transport:
-        dashboard: sentinel:8858
+        dashboard: ${SENTINEL_DASHBOARD:sentinel:8858}

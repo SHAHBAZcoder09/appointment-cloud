@@ -59,13 +59,11 @@ public class AppointmentController {
         return Result.ok(appointmentService.findAllAggregated());
     }
 
-    /** Load-balancing demo: hits service-patient instances */
     @GetMapping("/lb/port")
     public Result<Integer> lbPort() {
         return patientClient.getPort();
     }
 
-    /** Circuit-breaker demo */
     @GetMapping("/degrade/{fail}")
     @SentinelResource(value = "degradeDemo", fallback = "degradeFallback")
     public Result<String> degrade(@PathVariable Boolean fail) {

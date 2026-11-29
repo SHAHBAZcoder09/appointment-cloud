@@ -26,13 +26,11 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
 
     @Override
     public Appointment book(Integer patientId, Integer scheduleId) {
-        // 1. Validate patient exists
         Result<Patient> patientRes = patientClient.findById(patientId);
         if (patientRes == null || patientRes.getData() == null) {
             throw new BizException(404, "Patient not found");
         }
 
-        // 2. Prevent duplicate active booking for the same schedule
         Long existing = baseMapper.selectCount(new LambdaQueryWrapper<Appointment>()
                 .eq(Appointment::getPatientId, patientId)
                 .eq(Appointment::getScheduleId, scheduleId)
@@ -41,13 +39,11 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
             throw new BizException(400, "You already have an active booking for this schedule");
         }
 
-        // 3. Deduct slot in service-schedule
         Result<DoctorSchedule> deductRes = scheduleClient.deduct(scheduleId);
         if (deductRes == null || deductRes.getCode() != 200 || deductRes.getData() == null) {
             throw new BizException(400, deductRes != null ? deductRes.getMessage() : "No available slots");
         }
 
-        // 4. Save appointment
         Appointment apt = new Appointment();
         apt.setAppointmentNo("APT" + UUID.randomUUID().toString().replace("-", "").substring(0, 10).toUpperCase());
         apt.setPatientId(patientId);
@@ -56,7 +52,6 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
         apt.setCreateTime(LocalDateTime.now());
         baseMapper.insert(apt);
 
-        // 5. Aggregate Patient + Schedule for frontend display
         apt.setPatient(patientRes.getData());
         apt.setSchedule(deductRes.getData());
         return apt;

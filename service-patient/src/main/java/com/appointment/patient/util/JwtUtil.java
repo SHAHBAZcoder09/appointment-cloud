@@ -9,7 +9,7 @@ public class JwtUtil {
     private static final String SECRET = "appointment-cloud-secret-key-2026";
 
     public static String createToken(Integer userId, String username) {
-        long exp = System.currentTimeMillis() + 86400_000L; // 24 hours
+        long exp = System.currentTimeMillis() + 86400_000L;
         String header = b64("{\"alg\":\"HS256\",\"typ\":\"JWT\"}");
         String payload = b64("{\"userId\":" + userId + ",\"username\":\"" + username + "\",\"exp\":" + exp + "}");
         String sig = sign(header + "." + payload);

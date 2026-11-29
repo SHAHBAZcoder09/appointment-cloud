@@ -37,12 +37,10 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         ServerHttpRequest request = exchange.getRequest();
 
-        // 1. Always allow CORS preflight OPTIONS requests
         if (request.getMethod() == HttpMethod.OPTIONS) {
             return chain.filter(exchange);
         }
 
-        // 2. Allow public endpoints
         String path = request.getURI().getPath();
         for (String prefix : WHITE_LIST) {
             if (path.startsWith(prefix)) {
@@ -50,7 +48,6 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             }
         }
 
-        // 3. Validate Authorization: Bearer <token>
         String auth = request.getHeaders().getFirst("Authorization");
         if (auth == null || !auth.startsWith("Bearer ") || !verifyToken(auth.substring(7))) {
             ServerHttpResponse response = exchange.getResponse();
