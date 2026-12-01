@@ -1,5 +1,6 @@
 package com.appointment.gateway.filter;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -18,11 +19,15 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Component
 public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
-    private static final String SECRET = "appointment-cloud-secret-key-2026";
+    @Value("${JWT_SECRET:appointment-cloud-secret-key-2026}")
+    private String secret;
+
     private static final List<String> WHITE_LIST = List.of(
             "/patient/login",
             "/patient/register",
@@ -66,10 +71,14 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
             String[] parts = token.split("\\.");
             if (parts.length != 3) return false;
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             String expectedSig = Base64.getUrlEncoder().withoutPadding()
                     .encodeToString(mac.doFinal((parts[0] + "." + parts[1]).getBytes(StandardCharsets.UTF_8)));
-            return expectedSig.equals(parts[2]);
+            if (!expectedSig.equals(parts[2])) return false;
+
+            String payload = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
+            Matcher exp = Pattern.compile("\"exp\"\\s*:\\s*(\\d+)").matcher(payload);
+            return exp.find() && Long.parseLong(exp.group(1)) > System.currentTimeMillis();
         } catch (Exception e) {
             return false;
         }

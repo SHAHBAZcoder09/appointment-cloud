@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@CrossOrigin
 @RefreshScope
 @RequestMapping("/schedule")
 public class ScheduleController {

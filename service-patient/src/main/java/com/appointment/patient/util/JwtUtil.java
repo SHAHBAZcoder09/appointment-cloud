@@ -1,14 +1,22 @@
 package com.appointment.patient.util;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
+@Component
 public class JwtUtil {
-    private static final String SECRET = "appointment-cloud-secret-key-2026";
+    private final String secret;
 
-    public static String createToken(Integer userId, String username) {
+    public JwtUtil(@Value("${JWT_SECRET:appointment-cloud-secret-key-2026}") String secret) {
+        this.secret = secret;
+    }
+
+    public String createToken(Integer userId, String username) {
         long exp = System.currentTimeMillis() + 86400_000L;
         String header = b64("{\"alg\":\"HS256\",\"typ\":\"JWT\"}");
         String payload = b64("{\"userId\":" + userId + ",\"username\":\"" + username + "\",\"exp\":" + exp + "}");
@@ -20,10 +28,10 @@ public class JwtUtil {
         return Base64.getUrlEncoder().withoutPadding().encodeToString(s.getBytes(StandardCharsets.UTF_8));
     }
 
-    private static String sign(String data) {
+    private String sign(String data) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(SECRET.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             return Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal(data.getBytes(StandardCharsets.UTF_8)));
         } catch (Exception e) {
             throw new RuntimeException(e);

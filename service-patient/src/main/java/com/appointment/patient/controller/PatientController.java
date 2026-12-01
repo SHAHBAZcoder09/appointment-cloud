@@ -14,12 +14,14 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@CrossOrigin
 @RequestMapping("/patient")
 public class PatientController {
 
     @Resource
     private IPatientService patientService;
+
+    @Resource
+    private JwtUtil jwtUtil;
 
     @PostMapping("/login")
     public Result<Object> login(@RequestBody Map<String, String> body) {
@@ -31,7 +33,8 @@ public class PatientController {
         if (p == null) {
             return Result.fail(401, "Invalid username or password");
         }
-        String token = JwtUtil.createToken(p.getId(), p.getUsername());
+        String token = jwtUtil.createToken(p.getId(), p.getUsername());
+        p.setPassword(null);
         Map<String, Object> res = new HashMap<>();
         res.put("token", token);
         res.put("patient", p);
@@ -49,6 +52,7 @@ public class PatientController {
             return Result.fail(400, "Username already exists");
         }
         patientService.save(patient);
+        patient.setPassword(null);
         return Result.ok(patient);
     }
 
@@ -61,7 +65,6 @@ public class PatientController {
     public Result<List<Patient>> findAll() {
         return Result.ok(patientService.findAll());
     }
-
     @GetMapping("/port")
     public Result<Integer> port(@Value("${server.port}") int port) {
         return Result.ok(port);

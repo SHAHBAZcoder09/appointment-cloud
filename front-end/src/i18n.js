@@ -1,13 +1,10 @@
-import { ref } from 'vue'
-
-export const lang = ref(localStorage.getItem('n4_lang') || 'en')
+import { createI18n } from '../../shared/i18n-core.js'
 
 const dict = {
   'N4 Clinic': 'N4 诊所',
   'N4 Clinic Appointment System': 'N4 诊所预约系统',
   'Specialists': '专家列表',
   'My Bookings': '我的预约',
-  'Governance': '服务治理',
   'Admin Console ↗': '管理后台 ↗',
   'Admin Console': '管理后台',
   'Logout': '退出登录',
@@ -101,21 +98,6 @@ const dict = {
   'Print Receipt': '打印凭证',
   'Appointment cancelled and quota released.': '预约已取消，号源已释放。',
 
-  'Admin Governance Suite': '管理员治理套件',
-  'Built around': '以',
-  'reliability & speed.': '可靠与速度为核心。',
-  'Trigger live Spring Cloud Alibaba checks directly from the dashboard.':
-    '直接从仪表盘触发 Spring Cloud Alibaba 实时检查。',
-  'LoadBalancer': '负载均衡',
-  'Switch between 8071 & 8072': '在 8071 与 8072 之间切换',
-  'Simulate error → 503 degrade': '模拟错误 → 503 降级',
-  'Nacos Config': 'Nacos 配置',
-  'Read live @RefreshScope state': '读取实时 @RefreshScope 状态',
-  'Gateway Auth': '网关鉴权',
-  'Verify 401 block without JWT': '验证无 JWT 时的 401 拦截',
-  'Select any governance card above to run a live verification...':
-    '点击上方任意卡片以运行实时验证...',
-
   'Cardiology': '心内科',
   'Dermatology': '皮肤科',
   'Pediatrics': '儿科',
@@ -145,11 +127,7 @@ const patterns = [
   [/^Failed to load: (.+)$/, '加载失败：$1'],
   [/^Error: (.+)$/, '错误：$1'],
   [/^Added (.+)!$/, '已添加 $1！'],
-  [/^Confirmed! Appointment No: (.+)$/, '预约成功！预约号：$1'],
-  [/^LoadBalancer → service-patient responded from port (.+)$/, '负载均衡 → service-patient 响应来自端口 $1'],
-  [/^Sentinel \(\/degrade\/(.+)\) → code (\d+): (.+)$/, 'Sentinel（/degrade/$1）→ 状态码 $2：$3'],
-  [/^Nacos Config → open=(.+), notice="(.*)"$/, 'Nacos 配置 → 开放=$1，公告="$2"'],
-  [/^Gateway Auth \(no token\) → HTTP (\d+): (.+)$/, '网关鉴权（无 token）→ HTTP $1：$2']
+  [/^Confirmed! Appointment No: (.+)$/, '预约成功！预约号：$1']
 ]
 
 const messages = {
@@ -172,147 +150,16 @@ const messages = {
 }
 
 const inlineKeys = [
-  '· Fee: ¥',
-  'Fee: ¥',
-  'Patient:',
-  'Slots:',
-  'NO:',
-  'Cardiology',
-  'Dermatology',
-  'Pediatrics',
-  'Neurology',
-  'Orthopedics',
-  'Ophthalmology',
-  'General Medicine',
-  'Dentistry',
-  'Gynecology',
-  'Urology',
-  'Psychiatry',
-  'Endocrinology',
-  'Gastroenterology',
-  'Oncology',
-  'Radiology',
-  ...Object.keys(messages)
-].sort((a, b) => b.length - a.length)
+  '· Fee: ¥', 'Fee: ¥', 'Patient:', 'Slots:', 'NO:',
+  'Cardiology', 'Dermatology', 'Pediatrics', 'Neurology', 'Orthopedics', 'Ophthalmology',
+  'General Medicine', 'Dentistry', 'Gynecology', 'Urology', 'Psychiatry', 'Endocrinology',
+  'Gastroenterology', 'Oncology', 'Radiology'
+]
 
-const nodeState = new WeakMap()
-const placeholderState = new WeakMap()
-let observer = null
-let observedRoot = null
-
-function applyInline(text) {
-  let out = text
-  for (const fragment of inlineKeys) {
-    if (!out.includes(fragment)) continue
-    out = out.split(fragment).join(messages[fragment] || dict[fragment])
-  }
-  return out
-}
-
-function translateLine(text) {
-  const key = text.trim()
-  if (!key) return text
-
-  const exact = dict[key]
-  if (exact) return applyInline(text.replace(key, () => exact))
-
-  for (const [re, replacement] of patterns) {
-    if (re.test(key)) return applyInline(text.replace(key, () => key.replace(re, replacement)))
-  }
-
-  return applyInline(text)
-}
-
-function translateText(text) {
-  if (!text.includes('\n')) return translateLine(text)
-
-  return text
-    .split('\n')
-    .map((line) => {
-      const m = line.match(/^(\s*)(\[[^\]]*\]\s*)?(.*)$/)
-      return m[1] + (m[2] || '') + translateLine(m[3])
-    })
-    .join('\n')
-}
-
-export function words(phrase) {
-  const value = lang.value === 'zh' ? dict[phrase] || phrase : phrase
-  return value.split(' ')
-}
-
-function translateTree(root) {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-  let node
-  while ((node = walker.nextNode())) {
-    const parent = node.parentElement
-    if (!parent) continue
-    const tag = parent.tagName
-    if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT') continue
-
-    let state = nodeState.get(node)
-    if (!state) {
-      state = { orig: node.nodeValue, applied: node.nodeValue }
-      nodeState.set(node, state)
-    } else if (node.nodeValue !== state.applied) {
-      state.orig = node.nodeValue
-      state.applied = node.nodeValue
-    }
-
-    const next = lang.value === 'zh' ? translateText(state.orig) : state.orig
-    if (next !== node.nodeValue) node.nodeValue = next
-    state.applied = next
-  }
-
-  root.querySelectorAll('input[placeholder], textarea[placeholder]').forEach((el) => {
-    let state = placeholderState.get(el)
-    if (!state) {
-      state = { orig: el.placeholder, applied: el.placeholder }
-      placeholderState.set(el, state)
-    } else if (el.placeholder !== state.applied) {
-      state.orig = el.placeholder
-      state.applied = el.placeholder
-    }
-    const next = lang.value === 'zh' ? translateText(state.orig) : state.orig
-    if (el.placeholder !== next) el.placeholder = next
-    state.applied = next
-  })
-}
-
-export function applyTranslation(root = document.getElementById('app')) {
-  if (!root) return
-  if (document.documentElement) {
-    document.documentElement.lang = lang.value === 'zh' ? 'zh-CN' : 'en'
-  }
-
-  const wasObserving = observer !== null
-  if (wasObserving) observer.disconnect()
-  try {
-    translateTree(root)
-  } finally {
-    if (wasObserving) {
-      observer.takeRecords()
-      observer.observe(observedRoot, { childList: true, subtree: true, characterData: true })
-    }
-  }
-}
-
-export function toggleLang() {
-  lang.value = lang.value === 'en' ? 'zh' : 'en'
-  localStorage.setItem('n4_lang', lang.value)
-  applyTranslation(document.getElementById('app'))
-}
-
-export function initI18n() {
-  const root = document.getElementById('app')
-  if (!root) return
-  if (observer) {
-    observer.disconnect()
-    observer = null
-  }
-  applyTranslation(root)
-  observedRoot = root
-  observer = new MutationObserver(() => {
-    applyTranslation(root)
-  })
-  observer.observe(root, { childList: true, subtree: true, characterData: true })
-}
+export const { lang, words, applyTranslation, toggleLang, initI18n } = createI18n({
+  dict,
+  patterns,
+  messages,
+  inlineKeys,
+  storageKey: 'n4_lang'
+})

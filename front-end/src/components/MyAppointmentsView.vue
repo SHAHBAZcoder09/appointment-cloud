@@ -10,9 +10,9 @@
 
     <div class="kpi-row">
       <div class="kpi-card"><span>Total Bookings</span><b>{{ appointments.length }}</b></div>
-      <div class="kpi-card"><span>Active</span><b>{{ appointments.filter(a => a.status === 'BOOKED').length }}</b></div>
-      <div class="kpi-card"><span>Cancelled</span><b>{{ appointments.filter(a => a.status === 'CANCELLED').length }}</b></div>
-      <div class="kpi-card"><span>Active Fees</span><b>¥{{ appointments.filter(a => a.status === 'BOOKED').reduce((s, a) => s + (Number(a.schedule?.fee) || 0), 0) }}</b></div>
+      <div class="kpi-card"><span>Active</span><b>{{ booked.length }}</b></div>
+      <div class="kpi-card"><span>Cancelled</span><b>{{ cancelled.length }}</b></div>
+      <div class="kpi-card"><span>Active Fees</span><b>¥{{ activeFees }}</b></div>
     </div>
 
     <p v-if="msg" class="info-banner">{{ msg }}</p>
@@ -70,10 +70,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 const props = defineProps(['patient', 'token'])
 const emit = defineEmits(['cancelled'])
 const appointments = ref([]); const loading = ref(false); const msg = ref(''); const receipt = ref(null)
+const booked = computed(() => appointments.value.filter(a => a.status === 'BOOKED'))
+const cancelled = computed(() => appointments.value.filter(a => a.status === 'CANCELLED'))
+const activeFees = computed(() => booked.value.reduce((s, a) => s + (Number(a.schedule?.fee) || 0), 0))
 function printSlip() { window.print() }
 async function loadAppointments() {
   loading.value = true

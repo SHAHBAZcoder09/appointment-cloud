@@ -1,10 +1,6 @@
 <template>
   <div class="auth-bento">
     <div class="auth-hero" ref="heroRef" @mousemove="onMouseMove" @mouseleave="onMouseLeave">
-      <div class="hero-bg-layer"></div>
-      <div class="hero-scrim"></div>
-      <div class="hero-orange-glow"></div>
-
       <div class="hero-content">
         <div class="auth-badge parallax-soft" :style="softStyle">N4 Clinic Appointment System</div>
         <div class="parallax-main" :style="mainStyle">
@@ -164,19 +160,6 @@ async function register() {
   position: relative; overflow: hidden; border-radius: 24px; padding: 44px 36px; color: #fff;
   background: linear-gradient(155deg, #52555a 0%, #8f7a6d 42%, #d87433 100%);
   box-shadow: 0 20px 50px rgba(24,24,27,0.10);
-}
-.hero-bg-layer {
-  position: absolute; inset: 0; background: url('/hero-bg.jpg') center/cover no-repeat;
-  animation: heroDrift 12s ease-in-out infinite; z-index: 0;
-}
-.hero-scrim {
-  position: absolute; inset: 0; z-index: 1;
-  background: linear-gradient(155deg, rgba(24,24,27,0.42) 0%, rgba(110,85,70,0.22) 48%, rgba(190,95,40,0.34) 100%);
-}
-.hero-orange-glow {
-  position: absolute; left: -10%; right: -10%; bottom: -25%; height: 65%; z-index: 1; pointer-events: none;
-  background: radial-gradient(ellipse at bottom center, rgba(232,108,44,0.82) 0%, rgba(217,119,54,0.35) 45%, transparent 75%);
-  animation: orangeGlow 5.5s ease-in-out infinite;
 }
 .hero-content { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; height: 100%; animation: fadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .parallax-soft, .parallax-main, .parallax-deep { transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }

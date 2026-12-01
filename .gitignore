@@ -1,7 +1,25 @@
+# Build output
 target/
 **/target/
+dist/
+**/dist/
+
+# Dependencies
 **/node_modules/
-*.log
+.vite/
+
+# Local-only demo bundle for the USB copy (too big for git)
+offline/
+_archive/
+logs/
+
+# Secrets and logs
 .env
+*.log
+
+# Editors / OS
 .idea/
-*.iml/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db

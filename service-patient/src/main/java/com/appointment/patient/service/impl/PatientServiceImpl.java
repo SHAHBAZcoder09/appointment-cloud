@@ -14,11 +14,18 @@ public class PatientServiceImpl extends ServiceImpl<PatientMapper, Patient> impl
     @Override
     @Cacheable(value = "patient", key = "#id", unless = "#result == null")
     public Patient findById(Integer id) {
-        return baseMapper.selectById(id);
+        return hidePassword(baseMapper.selectById(id));
     }
 
     @Override
     public List<Patient> findAll() {
-        return baseMapper.selectList(null);
+        List<Patient> list = baseMapper.selectList(null);
+        list.forEach(this::hidePassword);
+        return list;
+    }
+
+    private Patient hidePassword(Patient patient) {
+        if (patient != null) patient.setPassword(null);
+        return patient;
     }
 }

@@ -13,7 +13,10 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appointment> implements IAppointmentService {
@@ -50,7 +53,16 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
         apt.setScheduleId(scheduleId);
         apt.setStatus("BOOKED");
         apt.setCreateTime(LocalDateTime.now());
-        baseMapper.insert(apt);
+        try {
+            baseMapper.insert(apt);
+        } catch (RuntimeException e) {
+            // Put the slot back when the booking cannot be saved.
+            try {
+                scheduleClient.release(scheduleId);
+            } catch (RuntimeException ignored) {
+            }
+            throw e;
+        }
 
         apt.setPatient(patientRes.getData());
         apt.setSchedule(deductRes.getData());
@@ -93,12 +105,18 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
     }
 
     private List<Appointment> enrich(List<Appointment> list) {
+        if (list.isEmpty()) return list;
+        Map<Integer, Patient> patients = index(patientClient.findAll(), Patient::getId);
+        Map<Integer, DoctorSchedule> schedules = index(scheduleClient.findAll(), DoctorSchedule::getId);
         for (Appointment apt : list) {
-            Result<Patient> pRes = patientClient.findById(apt.getPatientId());
-            Result<DoctorSchedule> sRes = scheduleClient.findById(apt.getScheduleId());
-            if (pRes != null) apt.setPatient(pRes.getData());
-            if (sRes != null) apt.setSchedule(sRes.getData());
+            apt.setPatient(patients.get(apt.getPatientId()));
+            apt.setSchedule(schedules.get(apt.getScheduleId()));
         }
         return list;
+    }
+
+    private static <T> Map<Integer, T> index(Result<List<T>> res, Function<T, Integer> id) {
+        if (res == null || res.getData() == null) return Map.of();
+        return res.getData().stream().collect(Collectors.toMap(id, t -> t, (a, b) -> a));
     }
 }
