@@ -44,7 +44,7 @@ say "Starting containers"
 docker compose up -d || fail "docker compose up failed"
 
 # 1b. Restore npm packages if the offline bundle has them and the folders are empty.
-for pair in "front-end|front-node-modules.tgz" "admin-portal|admin-node-modules.tgz"; do
+for pair in "front-end|front-node-modules.tgz" "admin-portal|admin-node-modules.tgz" "doctor-portal|doctor-node-modules.tgz"; do
   folder=${pair%%|*}
   tarball=${pair##*|}
   if [ -f "$OFFLINE_DIR/$tarball" ] && [ ! -d "$folder/node_modules" ]; then
@@ -98,6 +98,7 @@ start_backend "gateway :7000"     api-gateway         ""                        
 
 start_frontend "patient portal :5173" front-end    frontend.log
 start_frontend "admin portal :5174"   admin-portal admin-portal.log
+start_frontend "doctor portal :5175"  doctor-portal doctor-portal.log
 
 # 5. Prove it actually came up instead of trusting a detached exec.
 say "Waiting for the gateway"
@@ -118,7 +119,7 @@ fi
 
 say "Warming up services"
 TOKEN=$(curl -s -X POST http://localhost:7000/patient/login -H 'Content-Type: application/json' \
-  -d '{"username":"Denji","password":"12345"}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+  -d '{"username":"Denji","password":"Denji#1769"}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
 if [ -n "$TOKEN" ]; then
   curl -s -o /dev/null -H "Authorization: Bearer $TOKEN" http://localhost:7000/appointment/findAll
   curl -s -o /dev/null -H "Authorization: Bearer $TOKEN" http://localhost:7000/pharmacy/medicines
@@ -126,8 +127,9 @@ if [ -n "$TOKEN" ]; then
 fi
 
 say "READY"
-echo "    Patient portal : http://localhost:5173   (Denji / 12345)"
+echo "    Patient portal : http://localhost:5173   (Denji / Denji#1769)"
 echo "    Admin portal   : http://localhost:5174"
+echo "    Doctor portal  : http://localhost:5175"
 echo "    Gateway        : http://localhost:7000"
 echo "    Logs           : tail -f logs/patient.log logs/schedule.log logs/appointment.log logs/pharmacy.log logs/gateway.log"
 echo "    Stop           : bash stop-all.sh"

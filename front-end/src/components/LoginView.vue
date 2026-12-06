@@ -147,7 +147,7 @@ async function login() {
     const data = await res.json()
     if (data.code === 200) {
       if (data.data?.patient?.role === 'DOCTOR') {
-        msg.value = 'Doctors sign in at the clinic console (port 5174).'
+        msg.value = 'Doctors sign in at the doctor portal (port 5175).'
         isError.value = true
         return
       }

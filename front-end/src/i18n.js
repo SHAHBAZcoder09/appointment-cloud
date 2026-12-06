@@ -141,7 +141,7 @@ const dict = {
   'No pharmacy orders yet.': '暂无药房订单。',
   'Prescription ordered. Pay at the pharmacy counter.': '处方已下单，请在药房柜台付款。',
   'Order placed — pay at the counter': '已下单 — 请在柜台付款',
-  'Doctors sign in at the clinic console (port 5174).': '医生请使用诊所控制台登录（端口 5174）。',
+  'Doctors sign in at the doctor portal (port 5175).': '医生请使用医生门户登录（端口 5175）。',
 
   'At least 8 characters': '至少 8 个字符',
   'One uppercase letter': '至少一个大写字母',

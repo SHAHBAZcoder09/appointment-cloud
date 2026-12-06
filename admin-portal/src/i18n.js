@@ -120,7 +120,7 @@ const dict = {
   'in one place.': '一站式管理。',
   'See your appointments, complete visits and issue prescriptions from one place.': '在一个页面查看预约、完成就诊并开具处方。',
   'This page is for doctors. Staff can use the admin console.': '此页面仅供医生使用。员工请使用管理控制台。',
-  'Doctors sign in at the doctor portal (/doctor).': '医生请使用医生门户登录（/doctor）。',
+  'Doctors sign in at the doctor portal (http://localhost:5175).': '医生请使用医生门户登录（http://localhost:5175）。',
   'Administrator? Go to the admin console': '管理员？前往管理控制台',
   'Doctor? Sign in here': '医生？在此登录',
   'Sign in to the clinic console': '登录诊所控制台',

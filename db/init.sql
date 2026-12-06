@@ -32,46 +32,50 @@ CREATE TABLE IF NOT EXISTS t_appointment (
 );
 
 INSERT INTO t_patient (username, password, name, phone, age)
-SELECT 'Denji', '12345', 'Denji', '13800001111', 26
+SELECT 'Denji', 'Denji#1769', 'Denji', '13800001111', 26
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'Denji');
 
 UPDATE t_patient SET role = 'ADMIN' WHERE username = 'Denji';
 
 INSERT INTO t_patient (username, password, name, phone, age, role)
-SELECT 'dr.malik', 'pass123', 'Dr. Malik', '9000000001', 40, 'DOCTOR'
+SELECT 'dr.malik', 'Dr.malik#1769', 'Dr. Malik', '9000000001', 40, 'DOCTOR'
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.malik');
 
 INSERT INTO t_patient (username, password, name, phone, age, role)
-SELECT 'dr.sharry', 'pass123', 'Dr. Sharry', '9000000002', 38, 'DOCTOR'
+SELECT 'dr.sharry', 'Dr.sharry#1769', 'Dr. Sharry', '9000000002', 38, 'DOCTOR'
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.sharry');
 
 INSERT INTO t_patient (username, password, name, phone, age, role)
-SELECT 'dr.nasir', 'pass123', 'Dr. Nasir', '9000000003', 45, 'DOCTOR'
+SELECT 'dr.nasir', 'Dr.nasir#1769', 'Dr. Nasir', '9000000003', 45, 'DOCTOR'
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.nasir');
 
 INSERT INTO t_patient (username, password, name, phone, age, role)
-SELECT 'dr.ayesha', 'pass123', 'Dr. Ayesha Khan', '9000000004', 36, 'DOCTOR'
+SELECT 'dr.ayesha', 'Dr.ayesha#1769', 'Dr. Ayesha Khan', '9000000004', 36, 'DOCTOR'
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.ayesha');
 
 INSERT INTO t_patient (username, password, name, phone, age, role)
-SELECT 'dr.bilal', 'pass123', 'Dr. Bilal Raza', '9000000005', 42, 'DOCTOR'
+SELECT 'dr.bilal', 'Dr.bilal#1769', 'Dr. Bilal Raza', '9000000005', 42, 'DOCTOR'
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.bilal');
 
 INSERT INTO t_patient (username, password, name, phone, age, role)
-SELECT 'dr.omar', 'pass123', 'Dr. Omar Farooq', '9000000006', 47, 'DOCTOR'
+SELECT 'dr.omar', 'Dr.omar#1769', 'Dr. Omar Farooq', '9000000006', 47, 'DOCTOR'
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.omar');
 
 INSERT INTO t_patient (username, password, name, phone, age, role)
-SELECT 'dr.sana', 'pass123', 'Dr. Sana Iqbal', '9000000007', 34, 'DOCTOR'
+SELECT 'dr.sana', 'Dr.sana#1769', 'Dr. Sana Iqbal', '9000000007', 34, 'DOCTOR'
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.sana');
 
 INSERT INTO t_patient (username, password, name, phone, age, role)
-SELECT 'dr.hamza', 'pass123', 'Dr. Hamza Sheikh', '9000000008', 39, 'DOCTOR'
+SELECT 'dr.hamza', 'Dr.hamza#1769', 'Dr. Hamza Sheikh', '9000000008', 39, 'DOCTOR'
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.hamza');
 
 INSERT INTO t_patient (username, password, name, phone, age, role)
-SELECT 'dr.zara', 'pass123', 'Dr. Zara Ahmed', '9000000009', 37, 'DOCTOR'
+SELECT 'dr.zara', 'Dr.zara#1769', 'Dr. Zara Ahmed', '9000000009', 37, 'DOCTOR'
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.zara');
+
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'dr.usman', 'Dr.usman#1769', 'Dr. Usman Tariq', '9000000010', 44, 'DOCTOR'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.usman');
 
 INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
 SELECT 'Dr. Malik', 'Cardiology', '2026-11-22', '09:00-11:00', 10, 5, 50.00
@@ -95,35 +99,35 @@ WHERE NOT EXISTS (
 );
 
 INSERT INTO t_patient (username, password, name, phone, age)
-SELECT 'sara', 'pass123', 'Sara Ali', '9876500001', 28
+SELECT 'sara', 'Sara#1769', 'Sara Ali', '9876500001', 28
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'sara');
 
 INSERT INTO t_patient (username, password, name, phone, age)
-SELECT 'ahmed', 'pass123', 'Ahmed Khan', '9876500002', 35
+SELECT 'ahmed', 'Ahmed#1769', 'Ahmed Khan', '9876500002', 35
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'ahmed');
 
 INSERT INTO t_patient (username, password, name, phone, age)
-SELECT 'maria', 'pass123', 'Maria Hassan', '9876500003', 42
+SELECT 'maria', 'Maria#1769', 'Maria Hassan', '9876500003', 42
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'maria');
 
 INSERT INTO t_patient (username, password, name, phone, age)
-SELECT 'bilal', 'pass123', 'Bilal Ahmed', '9876500004', 24
+SELECT 'bilal', 'Bilal#1769', 'Bilal Ahmed', '9876500004', 24
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'bilal');
 
 INSERT INTO t_patient (username, password, name, phone, age)
-SELECT 'fatima', 'pass123', 'Fatima Noor', '9876500005', 31
+SELECT 'fatima', 'Fatima#1769', 'Fatima Noor', '9876500005', 31
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'fatima');
 
 INSERT INTO t_patient (username, password, name, phone, age)
-SELECT 'omar', 'pass123', 'Omar Farooq', '9876500006', 45
+SELECT 'omar', 'Omar#1769', 'Omar Farooq', '9876500006', 45
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'omar');
 
 INSERT INTO t_patient (username, password, name, phone, age)
-SELECT 'ayesha', 'pass123', 'Ayesha Malik', '9876500007', 29
+SELECT 'ayesha', 'Ayesha#1769', 'Ayesha Malik', '9876500007', 29
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'ayesha');
 
 INSERT INTO t_patient (username, password, name, phone, age)
-SELECT 'hina', 'pass123', 'Hina Shah', '9876500008', 38
+SELECT 'hina', 'Hina#1769', 'Hina Shah', '9876500008', 38
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'hina');
 
 INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
@@ -288,7 +292,7 @@ WHERE p.username = 'ayesha' AND s.doctor_name = 'Dr. Zara Ahmed' AND s.schedule_
 LIMIT 1;
 
 INSERT INTO t_appointment (appointment_no, patient_id, schedule_id, status, create_time)
-SELECT 'APTDEMO0008', p.id, s.id, 'BOOKED', '2026-12-01 10:35:00'
+SELECT 'APTDEMO0008', p.id, s.id, 'COMPLETED', '2026-12-01 10:35:00'
 FROM t_patient p, t_schedule s
 WHERE p.username = 'Denji' AND s.doctor_name = 'Dr. Ayesha Khan' AND s.schedule_date = '2026-12-04' AND s.time_slot = '14:00-16:00'
   AND NOT EXISTS (SELECT 1 FROM t_appointment a WHERE a.appointment_no = 'APTDEMO0008')
@@ -439,3 +443,49 @@ FROM t_prescription pr, t_medicine m
 WHERE pr.appointment_id = (SELECT id FROM t_appointment WHERE appointment_no = 'APTDEMO0008' LIMIT 1)
   AND m.name = 'Vitamin C 500mg'
   AND NOT EXISTS (SELECT 1 FROM t_prescription_item i WHERE i.prescription_id = pr.id AND i.medicine_id = m.id);
+
+INSERT INTO t_appointment (appointment_no, patient_id, schedule_id, status, create_time)
+SELECT 'APTDEMO0015', p.id, s.id, 'CANCELLED', '2026-12-01 11:00:00'
+FROM t_patient p, t_schedule s
+WHERE p.username = 'sara' AND s.doctor_name = 'Dr. Sharry' AND s.schedule_date = '2026-12-10' AND s.time_slot = '14:00-16:00'
+  AND NOT EXISTS (SELECT 1 FROM t_appointment a WHERE a.appointment_no = 'APTDEMO0015')
+LIMIT 1;
+
+INSERT INTO t_appointment (appointment_no, patient_id, schedule_id, status, create_time)
+SELECT 'APTDEMO0016', p.id, s.id, 'CANCELLED', '2026-12-01 11:10:00'
+FROM t_patient p, t_schedule s
+WHERE p.username = 'ahmed' AND s.doctor_name = 'Dr. Nasir' AND s.schedule_date = '2026-12-11' AND s.time_slot = '09:00-11:00'
+  AND NOT EXISTS (SELECT 1 FROM t_appointment a WHERE a.appointment_no = 'APTDEMO0016')
+LIMIT 1;
+
+INSERT INTO t_appointment (appointment_no, patient_id, schedule_id, status, create_time)
+SELECT 'APTDEMO0017', p.id, s.id, 'CANCELLED', '2026-12-01 11:20:00'
+FROM t_patient p, t_schedule s
+WHERE p.username = 'maria' AND s.doctor_name = 'Dr. Ayesha Khan' AND s.schedule_date = '2026-12-11' AND s.time_slot = '14:00-16:00'
+  AND NOT EXISTS (SELECT 1 FROM t_appointment a WHERE a.appointment_no = 'APTDEMO0017')
+LIMIT 1;
+
+INSERT INTO t_appointment (appointment_no, patient_id, schedule_id, status, create_time)
+SELECT 'APTDEMO0018', p.id, s.id, 'CANCELLED', '2026-12-01 11:30:00'
+FROM t_patient p, t_schedule s
+WHERE p.username = 'bilal' AND s.doctor_name = 'Dr. Bilal Raza' AND s.schedule_date = '2026-12-12' AND s.time_slot = '09:00-11:00'
+  AND NOT EXISTS (SELECT 1 FROM t_appointment a WHERE a.appointment_no = 'APTDEMO0018')
+LIMIT 1;
+
+INSERT INTO t_appointment (appointment_no, patient_id, schedule_id, status, create_time)
+SELECT 'APTDEMO0019', p.id, s.id, 'CANCELLED', '2026-12-01 11:40:00'
+FROM t_patient p, t_schedule s
+WHERE p.username = 'fatima' AND s.doctor_name = 'Dr. Omar Farooq' AND s.schedule_date = '2026-12-12' AND s.time_slot = '14:00-16:00'
+  AND NOT EXISTS (SELECT 1 FROM t_appointment a WHERE a.appointment_no = 'APTDEMO0019')
+LIMIT 1;
+INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
+SELECT 'Dr. Ayesha Khan', 'Neurology', '2026-11-23', '14:00-16:00', 8, 8, 60.00
+WHERE NOT EXISTS (SELECT 1 FROM t_schedule WHERE doctor_name='Dr. Ayesha Khan' AND schedule_date='2026-11-23' AND time_slot='14:00-16:00');
+
+INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
+SELECT 'Dr. Bilal Raza', 'Orthopedics', '2026-11-24', '09:00-11:00', 10, 10, 55.00
+WHERE NOT EXISTS (SELECT 1 FROM t_schedule WHERE doctor_name='Dr. Bilal Raza' AND schedule_date='2026-11-24' AND time_slot='09:00-11:00');
+
+INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
+SELECT 'Dr. Omar Farooq', 'Ophthalmology', '2026-11-24', '14:00-16:00', 6, 6, 45.00
+WHERE NOT EXISTS (SELECT 1 FROM t_schedule WHERE doctor_name='Dr. Omar Farooq' AND schedule_date='2026-11-24' AND time_slot='14:00-16:00');
