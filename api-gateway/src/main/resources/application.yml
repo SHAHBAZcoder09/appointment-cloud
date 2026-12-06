@@ -15,6 +15,19 @@ spring:
     gateway:
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
+        - name: Retry
+          args:
+            retries: 2
+            methods: GET
+            series: SERVER_ERROR
+            exceptions:
+              - java.io.IOException
+              - java.util.concurrent.TimeoutException
+            backoff:
+              firstBackoff: 50ms
+              maxBackoff: 500ms
+              factor: 2
+              basedOnPreviousValue: false
       globalcors:
         cors-configurations:
           '[/**]':
@@ -23,6 +36,24 @@ spring:
             allowedHeaders: "*"
             allowCredentials: true
       routes:
+        - id: service-patient-login
+          uri: lb://service-patient
+          predicates:
+            - Path=/patient/login
+          filters:
+            - name: Retry
+              args:
+                retries: 2
+                methods: POST
+                series: SERVER_ERROR
+                exceptions:
+                  - java.io.IOException
+                  - java.util.concurrent.TimeoutException
+                backoff:
+                  firstBackoff: 50ms
+                  maxBackoff: 300ms
+                  factor: 2
+                  basedOnPreviousValue: false
         - id: service-patient
           uri: lb://service-patient
           predicates:

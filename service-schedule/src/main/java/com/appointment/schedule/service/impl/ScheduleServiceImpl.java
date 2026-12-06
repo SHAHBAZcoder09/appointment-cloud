@@ -15,6 +15,7 @@ import java.util.List;
 public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, DoctorSchedule> implements IScheduleService {
 
     @Override
+    @Cacheable(value = "schedule", key = "#p0")
     public DoctorSchedule findById(Integer id) {
         return baseMapper.selectById(id);
     }
@@ -26,7 +27,7 @@ public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, DoctorSched
     }
 
     @Override
-    @CacheEvict(value = "schedules", allEntries = true)
+    @CacheEvict(value = {"schedules", "schedule"}, allEntries = true)
     public DoctorSchedule deductQuota(Integer id) {
         int updated = baseMapper.update(null, new LambdaUpdateWrapper<DoctorSchedule>()
                 .setSql("available_quota = available_quota - 1")
@@ -39,7 +40,7 @@ public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, DoctorSched
     }
 
     @Override
-    @CacheEvict(value = "schedules", allEntries = true)
+    @CacheEvict(value = {"schedules", "schedule"}, allEntries = true)
     public DoctorSchedule releaseQuota(Integer id) {
         baseMapper.update(null, new LambdaUpdateWrapper<DoctorSchedule>()
                 .setSql("available_quota = available_quota + 1")
@@ -49,7 +50,7 @@ public class ScheduleServiceImpl extends ServiceImpl<ScheduleMapper, DoctorSched
     }
 
     @Override
-    @CacheEvict(value = "schedules", allEntries = true)
+    @CacheEvict(value = {"schedules", "schedule"}, allEntries = true)
     public boolean save(DoctorSchedule entity) {
         return super.save(entity);
     }

@@ -1,3 +1,10 @@
+# N4 Clinic - complete stack.
+# Usage:  docker compose up -d
+# Stop:   docker compose down
+#
+# The first run builds all Maven modules. It uses offline/maven-cache.tgz when
+# present. The three React/Vite portals restore their node_modules from
+# offline/*-node-modules.tgz when the folder is missing.
 services:
   nacos:
     image: nacos/nacos-server:v2.3.2
@@ -7,12 +14,23 @@ services:
     ports:
       - "8848:8848"
       - "9848:9848"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8848/nacos/v1/console/health/readiness >/dev/null || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 15s
 
   redis:
     image: redis:7-alpine
     container_name: appointment-redis
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
 
   sentinel:
     image: bladex/sentinel-dashboard:1.8.6
@@ -20,33 +38,182 @@ services:
     ports:
       - "8858:8858"
 
-  backend-dev:
+  build:
     image: maven:3.9.6-eclipse-temurin-17
-    container_name: appointment-backend
+    container_name: appointment-build
     working_dir: /workspace
     volumes:
       - .:/workspace
       - maven-cache:/root/.m2
-    ports:
-      - "7000:7000"
-      - "8071:8071"
-      - "8072:8072"
-      - "8081:8081"
-      - "8091:8091"
-      - "8092:8092"
-    command: tail -f /dev/null
+    command: sh -c "if [ ! -f /root/.m2/repository/com/baomidou/mybatis-plus-annotation/3.5.3.1/mybatis-plus-annotation-3.5.3.1.jar ] && [ -f /workspace/offline/maven-cache.tgz ]; then tar -xzf /workspace/offline/maven-cache.tgz -C /root/.m2; fi; mvn -q -DskipTests install"
+    restart: "no"
 
-  frontend-dev:
-    image: node:20-alpine
-    container_name: appointment-frontend
+  patient:
+    image: maven:3.9.6-eclipse-temurin-17
+    container_name: appointment-patient
     working_dir: /workspace
     volumes:
       - .:/workspace
+      - maven-cache:/root/.m2
+    env_file: .env
+    ports:
+      - "8071:8071"
+    command: sh -c "mvn -pl service-patient spring-boot:run"
+    depends_on:
+      build:
+        condition: service_completed_successfully
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8071/patient/findAll >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 45s
+
+  patient2:
+    image: maven:3.9.6-eclipse-temurin-17
+    container_name: appointment-patient2
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - maven-cache:/root/.m2
+    env_file: .env
+    ports:
+      - "8072:8072"
+    command: sh -c "mvn -pl service-patient spring-boot:run -Dspring-boot.run.arguments=--server.port=8072"
+    depends_on:
+      build:
+        condition: service_completed_successfully
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      patient:
+        condition: service_healthy
+    restart: on-failure
+
+  schedule:
+    image: maven:3.9.6-eclipse-temurin-17
+    container_name: appointment-schedule
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - maven-cache:/root/.m2
+    env_file: .env
+    ports:
+      - "8081:8081"
+    command: sh -c "mvn -pl service-schedule spring-boot:run"
+    depends_on:
+      build:
+        condition: service_completed_successfully
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  appointment:
+    image: maven:3.9.6-eclipse-temurin-17
+    container_name: appointment-service
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - maven-cache:/root/.m2
+    env_file: .env
+    ports:
+      - "8091:8091"
+    command: sh -c "mvn -pl service-appointment spring-boot:run"
+    depends_on:
+      build:
+        condition: service_completed_successfully
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  pharmacy:
+    image: maven:3.9.6-eclipse-temurin-17
+    container_name: appointment-pharmacy
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - maven-cache:/root/.m2
+    env_file: .env
+    ports:
+      - "8092:8092"
+    command: sh -c "mvn -pl service-pharmacy spring-boot:run"
+    depends_on:
+      build:
+        condition: service_completed_successfully
+      nacos:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  gateway:
+    image: maven:3.9.6-eclipse-temurin-17
+    container_name: appointment-gateway
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - maven-cache:/root/.m2
+    env_file: .env
+    ports:
+      - "7000:7000"
+    command: sh -c "mvn -pl api-gateway spring-boot:run"
+    depends_on:
+      build:
+        condition: service_completed_successfully
+      nacos:
+        condition: service_healthy
+      patient:
+        condition: service_healthy
+      schedule:
+        condition: service_started
+      appointment:
+        condition: service_started
+      pharmacy:
+        condition: service_started
+    restart: on-failure
+
+  frontend:
+    image: node:20-alpine
+    container_name: appointment-frontend
+    working_dir: /workspace/front-end
+    volumes:
+      - .:/workspace
+    command: sh -c "if [ ! -d node_modules ]; then if [ -f /workspace/offline/front-node-modules.tgz ]; then tar -xzf /workspace/offline/front-node-modules.tgz; else npm install; fi; fi; npm run dev -- --host 0.0.0.0 --port 5173"
     ports:
       - "5173:5173"
+    restart: on-failure
+
+  admin:
+    image: node:20-alpine
+    container_name: appointment-admin
+    working_dir: /workspace/admin-portal
+    volumes:
+      - .:/workspace
+    command: sh -c "if [ ! -d node_modules ]; then if [ -f /workspace/offline/admin-node-modules.tgz ]; then tar -xzf /workspace/offline/admin-node-modules.tgz; else npm install; fi; fi; npm run dev -- --host 0.0.0.0 --port 5174"
+    ports:
       - "5174:5174"
+    restart: on-failure
+
+  doctor:
+    image: node:20-alpine
+    container_name: appointment-doctor
+    working_dir: /workspace/doctor-portal
+    volumes:
+      - .:/workspace
+    command: sh -c "if [ ! -d node_modules ]; then if [ -f /workspace/offline/doctor-node-modules.tgz ]; then tar -xzf /workspace/offline/doctor-node-modules.tgz; else npm install; fi; fi; npm run dev -- --host 0.0.0.0 --port 5175"
+    ports:
       - "5175:5175"
-    command: tail -f /dev/null
+    restart: on-failure
 
 volumes:
   maven-cache:

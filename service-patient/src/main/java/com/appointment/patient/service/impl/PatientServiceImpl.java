@@ -4,6 +4,7 @@ import com.appointment.common.entity.Patient;
 import com.appointment.patient.mapper.PatientMapper;
 import com.appointment.patient.service.IPatientService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -18,10 +19,30 @@ public class PatientServiceImpl extends ServiceImpl<PatientMapper, Patient> impl
     }
 
     @Override
+    @Cacheable(value = "patients", key = "'all'")
     public List<Patient> findAll() {
         List<Patient> list = baseMapper.selectList(null);
         list.forEach(this::hidePassword);
         return list;
+    }
+
+    @Override
+    @Cacheable(value = "login", key = "#p0", unless = "#result == null")
+    public Patient findByUsername(String username) {
+        return baseMapper.selectOne(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Patient>()
+                .eq(Patient::getUsername, username));
+    }
+
+    @Override
+    @CacheEvict(value = {"patient", "patients", "login"}, allEntries = true)
+    public boolean save(Patient entity) {
+        return super.save(entity);
+    }
+
+    @Override
+    @CacheEvict(value = {"patient", "patients", "login"}, allEntries = true)
+    public boolean updateById(Patient entity) {
+        return super.updateById(entity);
     }
 
     private Patient hidePassword(Patient patient) {

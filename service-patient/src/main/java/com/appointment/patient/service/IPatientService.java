@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface IPatientService extends IService<Patient> {
     Patient findById(Integer id);
+    Patient findByUsername(String username);
     List<Patient> findAll();
 }

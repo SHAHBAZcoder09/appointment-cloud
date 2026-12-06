@@ -21,7 +21,7 @@
         <div>
           <div class="pharm-head">
             <span class="pharm-no">#{{ p.id }}</span>
-            <span :class="['pharm-status', p.status === 'ISSUED' ? 'issued' : 'ordered']">{{ p.status }}</span>
+            <span :class="['pharm-status', p.saving || p.status === 'ISSUED' ? 'issued' : 'ordered']">{{ p.saving ? 'SAVING…' : p.status }}</span>
           </div>
           <div class="pharm-title">{{ p.doctorName || 'Clinic doctor' }}</div>
           <div class="pharm-items">
@@ -30,7 +30,7 @@
             </span>
           </div>
         </div>
-        <button v-if="p.status === 'ISSUED'" class="pharm-btn" @click="order(p)">Order for pickup</button>
+        <button v-if="p.status === 'ISSUED'" class="pharm-btn" :disabled="orderingId === p.id" @click="order(p)">{{ orderingId === p.id ? 'Ordering…' : 'Order for pickup' }}</button>
         <span v-else class="pharm-note">Order placed — pay at the counter</span>
       </div>
     </div>
@@ -42,11 +42,14 @@
         <div>
           <div class="pharm-head">
             <span class="pharm-no">{{ o.orderNo }}</span>
-            <span :class="['pharm-status', o.status === 'CANCELLED' ? 'cancelled' : 'ordered']">{{ o.status }}</span>
+            <span :class="['pharm-status', o.status === 'CANCELLED' ? 'cancelled' : 'ordered']">{{ o.saving ? 'SAVING…' : o.status }}</span>
           </div>
-          <div class="pharm-title">¥{{ o.totalAmount }} · {{ o.pickupType }}</div>
+          <div class="pharm-title">
+            <template v-if="o.saving">Saving order…</template>
+            <template v-else>¥{{ o.totalAmount }} · {{ o.pickupType }}</template>
+          </div>
           <div class="pharm-items">
-            <span v-for="i in o.items" :key="i.id">{{ i.medicineName }} ×{{ i.quantity }}</span>
+            <span v-for="(i, idx) in o.items" :key="i.id ?? idx">{{ i.medicineName }} ×{{ i.quantity }}</span>
           </div>
         </div>
         <span class="pharm-note">{{ o.createTime }}</span>
@@ -68,6 +71,7 @@ const BASE = 'http://localhost:7000'
 const prescriptions = ref([])
 const orders = ref([])
 const message = ref('')
+const orderingId = ref(null)
 
 async function api(path, options = {}) {
   const res = await fetch(`${BASE}${path}`, {
@@ -100,15 +104,35 @@ async function loadAll() {
 }
 
 async function order(prescription) {
+  if (orderingId.value) return
+  const previousStatus = prescription.status
+  const tempId = 'temp-' + Date.now()
+  const optimistic = {
+    id: tempId,
+    saving: true,
+    status: 'PLACED',
+    totalAmount: null,
+    pickupType: 'PICKUP',
+    createTime: '',
+    items: prescription.items || []
+  }
+  orders.value.unshift(optimistic)
+  prescription.status = 'ORDERED'
+  orderingId.value = prescription.id
   try {
-    await api('/pharmacy/order', {
+    const created = await api('/pharmacy/order', {
       method: 'POST',
       body: JSON.stringify({ prescriptionId: prescription.id, pickupType: 'PICKUP' })
     })
+    const at = orders.value.findIndex(o => o.id === tempId)
+    if (at >= 0 && created) orders.value.splice(at, 1, created)
     message.value = 'Prescription ordered. Pay at the pharmacy counter.'
-    await loadAll()
   } catch (e) {
+    orders.value = orders.value.filter(o => o.id !== tempId)
+    prescription.status = previousStatus
     message.value = e.message
+  } finally {
+    orderingId.value = null
   }
 }
 

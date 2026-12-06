@@ -10,19 +10,28 @@ spring:
       - optional:file:../.env[.properties]
       - optional:nacos:service-schedule.yml
   datasource:
-    url: ${TIDB_URL:jdbc:mysql://gateway01.ap-southeast-1.prod.alicloud.tidbcloud.com:4000/appointment_db?useSSL=true&requireSSL=true&serverTimezone=UTC}
+    url: ${TIDB_URL:jdbc:mysql://localhost:3306/appointment_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
     driver-class-name: com.mysql.cj.jdbc.Driver
-    username: ${TIDB_USERNAME:4C5m6Kv7a5u3vED.root}
+    username: ${TIDB_USERNAME:root}
     password: ${TIDB_PASSWORD}
     hikari:
-      maximum-pool-size: 5
-      minimum-idle: 0
-      idle-timeout: 60000
-      max-lifetime: 240000
-      keepalive-time: 60000
-      connection-timeout: 10000
-      validation-timeout: 3000
+      maximum-pool-size: 10
+      minimum-idle: 2
+      idle-timeout: 0
+      max-lifetime: 1200000
+      keepalive-time: 30000
+      connection-timeout: 30000
+      validation-timeout: 10000
+      initialization-fail-timeout: -1
       connection-test-query: SELECT 1
+      data-source-properties:
+        connectTimeout: 30000
+        socketTimeout: 30000
+        tcpKeepAlive: true
+        rewriteBatchedStatements: true
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
   data:
     redis:
       host: ${REDIS_HOST:redis}
@@ -30,7 +39,7 @@ spring:
   cache:
     type: redis
     redis:
-      time-to-live: 600000
+      time-to-live: 3600000
   cloud:
     nacos:
       discovery:

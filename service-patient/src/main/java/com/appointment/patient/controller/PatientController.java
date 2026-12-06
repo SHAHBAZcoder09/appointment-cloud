@@ -28,8 +28,7 @@ public class PatientController {
     public Result<Object> login(@RequestBody Map<String, String> body) {
         String username = body.get("username");
         String password = body.get("password");
-        Patient p = patientService.getOne(new LambdaQueryWrapper<Patient>()
-                .eq(Patient::getUsername, username));
+        Patient p = patientService.findByUsername(username);
         if (p == null || !PasswordUtil.matches(password, p.getPassword())) {
             return Result.fail(401, "Invalid username or password");
         }

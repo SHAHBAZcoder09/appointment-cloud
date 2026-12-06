@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class PharmacyServiceImpl implements IPharmacyService {
@@ -95,6 +96,7 @@ public class PharmacyServiceImpl implements IPharmacyService {
 
     @Override
     @Transactional
+    @CacheEvict(value = {"medicines", "prescriptions", "orders"}, allEntries = true)
     public Prescription createPrescription(PrescriptionRequest request) {
         if (request == null || request.getAppointmentId() == null) {
             throw new BizException(400, "Appointment is required");
@@ -125,6 +127,18 @@ public class PharmacyServiceImpl implements IPharmacyService {
                 ? appointment.getPatient().getName()
                 : "Patient #" + appointment.getPatientId();
 
+        for (ItemRequest requestItem : request.getItems()) {
+            if (requestItem.getMedicineId() == null || requestItem.getQuantity() == null
+                    || requestItem.getQuantity() <= 0) {
+                throw new BizException(400, "Each medicine needs a medicine and a positive quantity");
+            }
+        }
+
+        List<Integer> medicineIds = request.getItems().stream()
+                .map(ItemRequest::getMedicineId).distinct().toList();
+        Map<Integer, Medicine> medicinesById = medicineMapper.selectBatchIds(medicineIds).stream()
+                .collect(Collectors.toMap(Medicine::getId, m -> m, (a, b) -> a));
+
         Prescription prescription = new Prescription();
         prescription.setAppointmentId(appointment.getId());
         prescription.setPatientId(appointment.getPatientId());
@@ -134,12 +148,9 @@ public class PharmacyServiceImpl implements IPharmacyService {
         prescription.setCreateTime(LocalDateTime.now());
         prescriptionMapper.insert(prescription);
 
+        List<PrescriptionItem> items = new ArrayList<>();
         for (ItemRequest requestItem : request.getItems()) {
-            if (requestItem.getMedicineId() == null || requestItem.getQuantity() == null
-                    || requestItem.getQuantity() <= 0) {
-                throw new BizException(400, "Each medicine needs a medicine and a positive quantity");
-            }
-            Medicine medicine = medicineMapper.selectById(requestItem.getMedicineId());
+            Medicine medicine = medicinesById.get(requestItem.getMedicineId());
             if (medicine == null || Boolean.FALSE.equals(medicine.getActive())) {
                 throw new BizException(404, "Medicine not found");
             }
@@ -148,41 +159,47 @@ public class PharmacyServiceImpl implements IPharmacyService {
             item.setMedicineId(medicine.getId());
             item.setDosage(requestItem.getDosage() == null ? "" : requestItem.getDosage());
             item.setQuantity(requestItem.getQuantity());
-            prescriptionItemMapper.insert(item);
+            item.setMedicineName(medicine.getName());
+            item.setPrice(medicine.getPrice());
+            items.add(item);
         }
 
-        return enrich(prescription);
+        if (!items.isEmpty()) {
+            prescriptionItemMapper.insertBatch(items);
+        }
+        prescription.setItems(items);
+        return prescription;
     }
 
     @Override
+    @Cacheable(value = "prescriptions", key = "'patient:' + #p0")
     public List<Prescription> listPrescriptions(Integer patientId) {
         List<Prescription> list = prescriptionMapper.selectList(new LambdaQueryWrapper<Prescription>()
                 .eq(Prescription::getPatientId, patientId)
                 .orderByDesc(Prescription::getId));
-        list.forEach(this::enrich);
-        return list;
+        return enrichPrescriptions(list);
     }
 
     @Override
+    @Cacheable(value = "prescriptions", key = "'doctor:' + #p0")
     public List<Prescription> listPrescriptionsByDoctor(String doctorName) {
         List<Prescription> list = prescriptionMapper.selectList(new LambdaQueryWrapper<Prescription>()
                 .eq(Prescription::getDoctorName, doctorName)
                 .orderByDesc(Prescription::getId));
-        list.forEach(this::enrich);
-        return list;
+        return enrichPrescriptions(list);
     }
 
     @Override
+    @Cacheable(value = "prescriptions", key = "'all'")
     public List<Prescription> listAllPrescriptions() {
         List<Prescription> list = prescriptionMapper.selectList(new LambdaQueryWrapper<Prescription>()
                 .orderByDesc(Prescription::getId));
-        list.forEach(this::enrich);
-        return list;
+        return enrichPrescriptions(list);
     }
 
     @Override
     @Transactional
-    @CacheEvict(value = "medicines", allEntries = true)
+    @CacheEvict(value = {"medicines", "prescriptions", "orders"}, allEntries = true)
     public PharmacyOrder createOrder(OrderRequest request) {
         if (request == null || request.getPrescriptionId() == null) {
             throw new BizException(400, "Prescription is required");
@@ -200,8 +217,12 @@ public class PharmacyServiceImpl implements IPharmacyService {
 
         BigDecimal total = BigDecimal.ZERO;
         List<OrderItem> orderItems = new ArrayList<>();
+        List<Integer> medicineIds = items.stream()
+                .map(PrescriptionItem::getMedicineId).distinct().toList();
+        Map<Integer, Medicine> medicinesById = medicineMapper.selectBatchIds(medicineIds).stream()
+                .collect(Collectors.toMap(Medicine::getId, m -> m, (a, b) -> a));
         for (PrescriptionItem item : items) {
-            Medicine medicine = medicineMapper.selectById(item.getMedicineId());
+            Medicine medicine = medicinesById.get(item.getMedicineId());
             if (medicine == null || Boolean.FALSE.equals(medicine.getActive())) {
                 throw new BizException(404, "Medicine not available");
             }
@@ -235,7 +256,9 @@ public class PharmacyServiceImpl implements IPharmacyService {
 
         for (OrderItem orderItem : orderItems) {
             orderItem.setOrderId(order.getId());
-            orderItemMapper.insert(orderItem);
+        }
+        if (!orderItems.isEmpty()) {
+            orderItemMapper.insertBatch(orderItems);
         }
 
         prescription.setStatus("ORDERED");
@@ -245,25 +268,25 @@ public class PharmacyServiceImpl implements IPharmacyService {
     }
 
     @Override
+    @Cacheable(value = "orders", key = "'patient:' + #p0")
     public List<PharmacyOrder> listOrders(Integer patientId) {
         List<PharmacyOrder> list = pharmacyOrderMapper.selectList(new LambdaQueryWrapper<PharmacyOrder>()
                 .eq(PharmacyOrder::getPatientId, patientId)
                 .orderByDesc(PharmacyOrder::getId));
-        list.forEach(this::enrich);
-        return list;
+        return enrichOrders(list);
     }
 
     @Override
+    @Cacheable(value = "orders", key = "'all'")
     public List<PharmacyOrder> listAllOrders() {
         List<PharmacyOrder> list = pharmacyOrderMapper.selectList(new LambdaQueryWrapper<PharmacyOrder>()
                 .orderByDesc(PharmacyOrder::getId));
-        list.forEach(this::enrich);
-        return list;
+        return enrichOrders(list);
     }
 
     @Override
     @Transactional
-    @CacheEvict(value = "medicines", allEntries = true)
+    @CacheEvict(value = {"medicines", "prescriptions", "orders"}, allEntries = true)
     public PharmacyOrder updateOrderStatus(Integer id, String status) {
         PharmacyOrder order = pharmacyOrderMapper.selectById(id);
         if (order == null) throw new BizException(404, "Order not found");
@@ -300,30 +323,62 @@ public class PharmacyServiceImpl implements IPharmacyService {
     }
 
     private Prescription enrich(Prescription prescription) {
+        enrichPrescriptions(List.of(prescription));
+        return prescription;
+    }
+
+    private List<Prescription> enrichPrescriptions(List<Prescription> list) {
+        if (list.isEmpty()) return list;
+        List<Integer> ids = list.stream().map(Prescription::getId).toList();
         List<PrescriptionItem> items = prescriptionItemMapper.selectList(
                 new LambdaQueryWrapper<PrescriptionItem>()
-                        .eq(PrescriptionItem::getPrescriptionId, prescription.getId())
+                        .in(PrescriptionItem::getPrescriptionId, ids)
                         .orderByAsc(PrescriptionItem::getId));
+        Map<Integer, List<PrescriptionItem>> byPrescription = items.stream()
+                .collect(Collectors.groupingBy(PrescriptionItem::getPrescriptionId));
+        Map<Integer, Medicine> medicines = loadMedicines(items.stream()
+                .map(PrescriptionItem::getMedicineId).collect(Collectors.toSet()));
         for (PrescriptionItem item : items) {
-            Medicine medicine = medicineMapper.selectById(item.getMedicineId());
+            Medicine medicine = medicines.get(item.getMedicineId());
             if (medicine != null) {
                 item.setMedicineName(medicine.getName());
                 item.setPrice(medicine.getPrice());
             }
         }
-        prescription.setItems(items);
-        return prescription;
+        for (Prescription prescription : list) {
+            prescription.setItems(byPrescription.getOrDefault(prescription.getId(), List.of()));
+        }
+        return list;
     }
 
     private PharmacyOrder enrich(PharmacyOrder order) {
+        enrichOrders(List.of(order));
+        return order;
+    }
+
+    private List<PharmacyOrder> enrichOrders(List<PharmacyOrder> list) {
+        if (list.isEmpty()) return list;
+        List<Integer> ids = list.stream().map(PharmacyOrder::getId).toList();
         List<OrderItem> items = orderItemMapper.selectList(new LambdaQueryWrapper<OrderItem>()
-                .eq(OrderItem::getOrderId, order.getId())
+                .in(OrderItem::getOrderId, ids)
                 .orderByAsc(OrderItem::getId));
+        Map<Integer, List<OrderItem>> byOrder = items.stream()
+                .collect(Collectors.groupingBy(OrderItem::getOrderId));
+        Map<Integer, Medicine> medicines = loadMedicines(items.stream()
+                .map(OrderItem::getMedicineId).collect(Collectors.toSet()));
         for (OrderItem item : items) {
-            Medicine medicine = medicineMapper.selectById(item.getMedicineId());
+            Medicine medicine = medicines.get(item.getMedicineId());
             if (medicine != null) item.setMedicineName(medicine.getName());
         }
-        order.setItems(items);
-        return order;
+        for (PharmacyOrder order : list) {
+            order.setItems(byOrder.getOrDefault(order.getId(), List.of()));
+        }
+        return list;
+    }
+
+    private Map<Integer, Medicine> loadMedicines(Set<Integer> ids) {
+        if (ids.isEmpty()) return Map.of();
+        return medicineMapper.selectBatchIds(ids).stream()
+                .collect(Collectors.toMap(Medicine::getId, m -> m, (a, b) -> a));
     }
 }

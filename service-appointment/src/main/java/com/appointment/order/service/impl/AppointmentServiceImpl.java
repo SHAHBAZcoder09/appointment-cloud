@@ -9,6 +9,8 @@ import com.appointment.order.service.IAppointmentService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import jakarta.annotation.Resource;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -28,6 +30,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
     private ScheduleClient scheduleClient;
 
     @Override
+    @CacheEvict(value = {"appointments", "appointment"}, allEntries = true)
     public Appointment book(Integer patientId, Integer scheduleId) {
         Result<Patient> patientRes = patientClient.findById(patientId);
         if (patientRes == null || patientRes.getData() == null) {
@@ -70,6 +73,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
     }
 
     @Override
+    @CacheEvict(value = {"appointments", "appointment"}, allEntries = true)
     public Appointment cancel(Integer appointmentId) {
         Appointment apt = baseMapper.selectById(appointmentId);
         if (apt == null) {
@@ -90,6 +94,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
     }
 
     @Override
+    @CacheEvict(value = {"appointments", "appointment"}, allEntries = true)
     public Appointment complete(Integer appointmentId, String role, String doctorName) {
         Appointment apt = baseMapper.selectById(appointmentId);
         if (apt == null) {
@@ -115,6 +120,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
     }
 
     @Override
+    @Cacheable(value = "appointment", key = "#p0")
     public Appointment findById(Integer appointmentId) {
         Appointment apt = baseMapper.selectById(appointmentId);
         if (apt == null) {
@@ -132,6 +138,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
     }
 
     @Override
+    @Cacheable(value = "appointments", key = "'patient:' + #p0")
     public List<Appointment> findByPatientId(Integer patientId) {
         List<Appointment> list = baseMapper.selectList(
                 new LambdaQueryWrapper<Appointment>().eq(Appointment::getPatientId, patientId)
@@ -140,6 +147,7 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
     }
 
     @Override
+    @Cacheable(value = "appointments", key = "'all'")
     public List<Appointment> findAllAggregated() {
         List<Appointment> list = baseMapper.selectList(
                 new LambdaQueryWrapper<Appointment>().orderByDesc(Appointment::getId));

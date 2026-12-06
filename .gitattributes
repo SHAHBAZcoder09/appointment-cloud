@@ -1,4 +1,16 @@
-# Keep shell scripts LF on every checkout, otherwise Git Bash sees \r and fails.
-*.sh text eol=lf
+# Normalize line endings across Windows/Linux checkouts.
+* text=auto
+
+# Windows launchers only (the project itself no longer uses shell scripts).
 *.bat text eol=crlf
 *.cmd text eol=crlf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.jar binary
+*.tgz binary
+*.tar binary

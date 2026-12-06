@@ -52,8 +52,8 @@
         </select>
         <input v-model="item.dosage" placeholder="Dosage (1 tablet daily)" />
         <input v-model.number="item.quantity" type="number" min="1" placeholder="Quantity" required />
-        <button class="btn-orange" type="submit">Issue prescription</button>
-        <button class="btn-outline" type="button" @click="selected = null">Cancel</button>
+        <button class="btn-orange" type="submit" :disabled="issuing">{{ issuing ? 'Issuing…' : 'Issue prescription' }}</button>
+        <button class="btn-outline" type="button" :disabled="issuing" @click="selected = null">Cancel</button>
       </form>
     </div>
 
@@ -62,12 +62,12 @@
       <div v-for="(p, i) in prescriptions" :key="p.id" class="row-card" :style="{ animationDelay: Math.min(i, 8) * 45 + 'ms' }">
         <div>
           <div class="doctor-head">
-            <span class="mono-pill">#{{ p.id }}</span>
-            <span :class="['status-pill', p.status === 'ISSUED' ? 'ok' : 'done']">{{ p.status }}</span>
+            <span class="mono-pill">{{ p.saving ? 'NEW' : '#' + p.id }}</span>
+            <span :class="['status-pill', p.saving || p.status === 'ISSUED' ? 'ok' : 'done']">{{ p.saving ? 'SAVING…' : p.status }}</span>
           </div>
           <div class="doctor-title">{{ p.patientName }}</div>
           <div class="presc-items">
-            <span v-for="i in p.items" :key="i.id">{{ i.medicineName }} ×{{ i.quantity }}</span>
+            <span v-for="(i, idx) in p.items" :key="i.id ?? idx">{{ i.medicineName }} ×{{ i.quantity }}</span>
           </div>
         </div>
         <span class="muted">{{ p.createTime }}</span>
@@ -92,6 +92,7 @@ const prescriptions = ref([])
 const medicines = ref([])
 const message = ref('')
 const selected = ref(null)
+const issuing = ref(false)
 const item = reactive({ medicineId: null, dosage: '1 tablet daily', quantity: 1 })
 
 const completed = computed(() => appointments.value.filter(a => a.status === 'COMPLETED').length)
@@ -147,28 +148,52 @@ async function complete(appointment) {
 }
 
 async function prescribe() {
-  if (!selected.value) return
+  if (!selected.value || issuing.value) return
+  const appointment = selected.value
+  const medicine = medicines.value.find(m => m.id === item.medicineId)
+  const payload = {
+    appointmentId: appointment.id,
+    patientId: appointment.patientId,
+    doctorName: props.doctorName,
+    items: [{
+      medicineId: item.medicineId,
+      dosage: item.dosage,
+      quantity: item.quantity
+    }]
+  }
+  const tempId = 'temp-' + Date.now()
+  const optimistic = {
+    id: tempId,
+    saving: true,
+    status: 'ISSUED',
+    patientName: appointment.patient?.name || ('Patient #' + appointment.patientId),
+    doctorName: props.doctorName,
+    createTime: new Date().toISOString().slice(0, 19).replace('T', ' '),
+    items: [{
+      medicineId: item.medicineId,
+      medicineName: medicine?.name || 'Medicine',
+      quantity: item.quantity
+    }]
+  }
+  prescriptions.value.unshift(optimistic)
+  selected.value = null
+  issuing.value = true
   try {
-    await api('/pharmacy/prescription', {
+    const created = await api('/pharmacy/prescription', {
       method: 'POST',
-      body: JSON.stringify({
-        appointmentId: selected.value.id,
-        patientId: selected.value.patientId,
-        doctorName: props.doctorName,
-        items: [{
-          medicineId: item.medicineId,
-          dosage: item.dosage,
-          quantity: item.quantity
-        }]
-      })
+      body: JSON.stringify(payload)
     })
+    const at = prescriptions.value.findIndex(p => p.id === tempId)
+    if (at >= 0 && created) prescriptions.value.splice(at, 1, created)
     message.value = 'Prescription issued.'
-    selected.value = null
     item.medicineId = null
     item.quantity = 1
-    await loadPrescriptions()
   } catch (e) {
+    prescriptions.value = prescriptions.value.filter(p => p.id !== tempId)
+    selected.value = appointment
     message.value = e.message
+  } finally {
+    issuing.value = false
   }
 }
 

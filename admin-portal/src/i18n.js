@@ -147,6 +147,8 @@ const dict = {
   'Complete visit': '完成就诊',
   'Prescribe': '开具处方',
   'Issue prescription': '开具处方',
+  'Issuing…': '正在开具…',
+  'SAVING…': '保存中…',
   'No appointments for you.': '暂无您的预约。',
   'No prescriptions issued yet.': '暂未开具处方。',
   'Prescription issued.': '处方已开具。',
