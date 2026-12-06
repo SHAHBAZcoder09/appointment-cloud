@@ -48,6 +48,26 @@ public class AppointmentController {
         }
     }
 
+    @GetMapping("/find/{id}")
+    public Result<Appointment> findById(@PathVariable Integer id) {
+        try {
+            return Result.ok(appointmentService.findById(id));
+        } catch (BizException ex) {
+            return Result.fail(ex.getCode(), ex.getMessage());
+        }
+    }
+
+    @PostMapping("/{id}/complete")
+    public Result<Appointment> complete(@PathVariable Integer id,
+                                        @RequestHeader(value = "X-User-Role", required = false) String role,
+                                        @RequestHeader(value = "X-Display-Name", required = false) String doctorName) {
+        try {
+            return Result.ok(appointmentService.complete(id, role, doctorName));
+        } catch (BizException ex) {
+            return Result.fail(ex.getCode(), ex.getMessage());
+        }
+    }
+
     @GetMapping("/list/{patientId}")
     public Result<List<Appointment>> listByPatient(@PathVariable Integer patientId) {
         return Result.ok(appointmentService.findByPatientId(patientId));

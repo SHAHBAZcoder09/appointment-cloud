@@ -86,6 +86,7 @@ const dict = {
   'Loading appointments...': '正在加载预约...',
   'BOOKED': '已预约',
   'CANCELLED': '已取消',
+  'COMPLETED': '已完成',
   'EXPIRED': '已过期',
   'View Slip': '查看凭证',
   'Cancel': '取消预约',
@@ -126,7 +127,35 @@ const dict = {
   'Fee: ¥': '费用：¥',
   'Patient:': '患者：',
   'Slots:': '号源：',
-  'DeepSeek AI:': 'DeepSeek AI：'
+  'DeepSeek AI:': 'DeepSeek AI：',
+
+  'Pharmacy': '药房',
+  'Prescriptions': '处方',
+  '& pickup orders.': '与取药订单。',
+  'Orders': '订单',
+  'My prescriptions': '我的处方',
+  'My orders': '我的订单',
+  'Order for pickup': '到店取药',
+  'Clinic doctor': '诊所医生',
+  'No prescriptions yet. Your doctor will add one after your visit.': '暂无处方。就诊后医生会为您添加。',
+  'No pharmacy orders yet.': '暂无药房订单。',
+  'Prescription ordered. Pay at the pharmacy counter.': '处方已下单，请在药房柜台付款。',
+  'Order placed — pay at the counter': '已下单 — 请在柜台付款',
+  'Doctors sign in at the clinic console (port 5174).': '医生请使用诊所控制台登录（端口 5174）。',
+
+  'At least 8 characters': '至少 8 个字符',
+  'One uppercase letter': '至少一个大写字母',
+  'One lowercase letter': '至少一个小写字母',
+  'One number': '至少一个数字',
+  'One special character (@ # $ !)': '至少一个特殊字符（@ # $ !）',
+  'Choose a stronger password: 8+ characters with uppercase, lowercase, a number and a symbol.':
+    '请设置更强的密码：至少 8 位，包含大写字母、小写字母、数字和特殊字符。',
+  'Password must be at least 8 characters long.': '密码至少需要 8 个字符。',
+  'Password must include an uppercase letter.': '密码必须包含一个大写字母。',
+  'Password must include a lowercase letter.': '密码必须包含一个小写字母。',
+  'Password must include a number.': '密码必须包含一个数字。',
+  'Password must include a special character such as @, #, $ or !.': '密码必须包含特殊字符，例如 @、#、$ 或 !。',
+  'Password cannot contain spaces.': '密码不能包含空格。'
 }
 
 const patterns = [

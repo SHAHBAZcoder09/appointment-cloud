@@ -35,3 +35,7 @@ spring:
           uri: lb://service-appointment
           predicates:
             - Path=/appointment/**
+        - id: service-pharmacy
+          uri: lb://service-pharmacy
+          predicates:
+            - Path=/pharmacy/**

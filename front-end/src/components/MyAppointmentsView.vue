@@ -27,7 +27,7 @@
         <div>
           <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap;">
             <span class="apt-no">{{ a.appointmentNo }}</span>
-            <span :class="['status-pill', a.status === 'BOOKED' ? 'booked' : 'cancelled']">{{ a.status }}</span>
+            <span :class="['status-pill', a.status === 'BOOKED' ? 'booked' : (a.status === 'COMPLETED' ? 'completed' : 'cancelled')]">{{ a.status }}</span>
           </div>
           <div class="apt-doc">{{ a.schedule?.doctorName }} <span>· {{ a.schedule?.department }}</span></div>
           <div class="apt-meta">{{ a.schedule?.scheduleDate }} ({{ a.schedule?.timeSlot }}) · Fee: ¥{{ a.schedule?.fee }}</div>
@@ -106,6 +106,7 @@ onMounted(loadAppointments)
 .apt-no { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }
 .status-pill { font-size:11px; font-weight:700; padding:4px 10px; border-radius:999px; }
 .status-pill.booked { background:#ecfdf5; color:#059669; }
+.status-pill.completed { background:#e0e7ff; color:#3730a3; }
 .status-pill.cancelled { background:#fef2f2; color:#dc2626; }
 .apt-doc { font-size:18px; font-weight:600; }
 .apt-doc span { font-weight:500; font-size:15px; opacity:0.75; }

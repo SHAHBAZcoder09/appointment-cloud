@@ -90,6 +90,48 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
     }
 
     @Override
+    public Appointment complete(Integer appointmentId, String role, String doctorName) {
+        Appointment apt = baseMapper.selectById(appointmentId);
+        if (apt == null) {
+            throw new BizException(404, "Appointment not found");
+        }
+        if ("CANCELLED".equals(apt.getStatus())) {
+            throw new BizException(400, "Cancelled appointments cannot be completed");
+        }
+        if (!"ADMIN".equalsIgnoreCase(role)) {
+            Result<DoctorSchedule> schedule = scheduleClient.findById(apt.getScheduleId());
+            String actualDoctor = schedule != null && schedule.getData() != null
+                    ? schedule.getData().getDoctorName() : null;
+            if (actualDoctor == null || doctorName == null || !actualDoctor.equals(doctorName)) {
+                throw new BizException(403, "You can only complete your own appointments");
+            }
+        }
+        if ("COMPLETED".equals(apt.getStatus())) {
+            return enrichOne(apt);
+        }
+        apt.setStatus("COMPLETED");
+        baseMapper.updateById(apt);
+        return enrichOne(apt);
+    }
+
+    @Override
+    public Appointment findById(Integer appointmentId) {
+        Appointment apt = baseMapper.selectById(appointmentId);
+        if (apt == null) {
+            throw new BizException(404, "Appointment not found");
+        }
+        return enrichOne(apt);
+    }
+
+    private Appointment enrichOne(Appointment apt) {
+        Result<Patient> patient = patientClient.findById(apt.getPatientId());
+        Result<DoctorSchedule> schedule = scheduleClient.findById(apt.getScheduleId());
+        if (patient != null) apt.setPatient(patient.getData());
+        if (schedule != null) apt.setSchedule(schedule.getData());
+        return apt;
+    }
+
+    @Override
     public List<Appointment> findByPatientId(Integer patientId) {
         List<Appointment> list = baseMapper.selectList(
                 new LambdaQueryWrapper<Appointment>().eq(Appointment::getPatientId, patientId)

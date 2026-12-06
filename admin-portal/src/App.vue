@@ -2,16 +2,22 @@
   <div class="adm-app"><div class="full-hero-bg"></div><div class="full-hero-scrim"></div><div class="n4-horizon-fade"></div>
     <header class="adm-nav-wrap">
       <div class="adm-nav">
-        <div class="adm-brand" @click="admin && (tab = 'bookings')">
+        <div class="adm-brand" @click="admin && (tab = role === 'DOCTOR' ? 'doctor' : 'bookings')">
 
-          <span>N4 Admin Console</span>
+          <span>{{ (role === 'DOCTOR' || doctorMode) ? 'N4 Doctor Console' : 'N4 Admin Console' }}</span>
 
         </div>
 
         <nav v-if="admin" class="adm-links">
-          <button @click="tab = 'bookings'" :class="['adm-link', { active: tab === 'bookings' }]">All Bookings</button>
-          <button @click="tab = 'doctors'" :class="['adm-link', { active: tab === 'doctors' }]">Specialists</button>
-          <button @click="tab = 'governance'" :class="['adm-link', { active: tab === 'governance' }]">Governance Suite</button>
+          <template v-if="role === 'DOCTOR'">
+            <button @click="tab = 'doctor'" :class="['adm-link', { active: tab === 'doctor' }]">My Appointments</button>
+          </template>
+          <template v-else>
+            <button @click="tab = 'bookings'" :class="['adm-link', { active: tab === 'bookings' }]">All Bookings</button>
+            <button @click="tab = 'doctors'" :class="['adm-link', { active: tab === 'doctors' }]">Specialists</button>
+            <button @click="tab = 'pharmacy'" :class="['adm-link', { active: tab === 'pharmacy' }]">Pharmacy</button>
+            <button @click="tab = 'governance'" :class="['adm-link', { active: tab === 'governance' }]">Governance Suite</button>
+          </template>
         </nav>
 
         <div class="adm-right">
@@ -30,13 +36,13 @@
       <div v-if="!admin" class="auth-bento">
         <div class="auth-hero" ref="heroRef" @mousemove="onMouseMove" @mouseleave="onMouseLeave">
           <div class="hero-content">
-            <div class="auth-badge parallax-soft" :style="softStyle">N4 Clinic Operations</div>
+            <div class="auth-badge parallax-soft" :style="softStyle">{{ doctorMode ? 'N4 Doctor Portal' : 'N4 Clinic Operations' }}</div>
             <div class="parallax-main" :style="mainStyle">
               <h1 class="auth-hero-title">
-                <span v-for="(w,i) in words('Clinic Operations,')" :key="'h1a'+i" class="hover-word">{{ w }}</span><br />
-                <span><span v-for="(w,i) in words('centralized control.')" :key="'h1b'+i" class="hover-word">{{ w }}</span></span>
+                <span v-for="(w,i) in words(doctorMode ? 'Your clinic day,' : 'Clinic Operations,')" :key="'h1a'+i" class="hover-word">{{ w }}</span><br />
+                <span><span v-for="(w,i) in words(doctorMode ? 'in one place.' : 'centralized control.')" :key="'h1b'+i" class="hover-word">{{ w }}</span></span>
               </h1>
-              <p class="auth-hero-sub">Manage all patient appointments, doctor quotas, and live Spring Cloud Alibaba governance rules from one dedicated admin console.</p>
+              <p class="auth-hero-sub">{{ doctorMode ? 'See your appointments, complete visits and issue prescriptions from one place.' : 'Manage all patient appointments, doctor quotas, and live Spring Cloud Alibaba governance rules from one dedicated admin console.' }}</p>
             </div>
             <div class="auth-glass-stats parallax-deep" :style="deepStyle">
               <div class="auth-stat"><b>{{ doctorCount }}</b><span>Doctors Available</span></div>
@@ -46,24 +52,35 @@
         </div>
 
         <div class="auth-form-card">
-          <div class="auth-badge-dark">Restricted Access</div>
-          <h2 class="auth-form-title">Sign in as Clinic Admin</h2>
+          <div class="auth-badge-dark">{{ doctorMode ? 'Clinic Doctor' : 'Clinic Staff' }}</div>
+          <h2 class="auth-form-title">{{ doctorMode ? 'Doctor sign in' : 'Sign in to the clinic console' }}</h2>
           <form @submit.prevent="login" class="auth-form">
             <div class="field">
-              <label>Admin Username</label>
-              <input v-model="username" placeholder="Admin username" required />
+              <label>{{ doctorMode ? 'Doctor Username' : 'Admin Username' }}</label>
+              <input v-model="username" :placeholder="doctorMode ? 'Doctor username' : 'Admin username'" required />
             </div>
             <div class="field">
               <label>Password</label>
               <input v-model="password" type="password" placeholder="Password" required />
             </div>
-            <button :disabled="loading" type="submit" class="btn-ink">{{ loading ? 'Verifying...' : 'Enter Console' }}</button>
+            <button :disabled="loading" type="submit" class="btn-ink">{{ loading ? 'Verifying...' : (doctorMode ? 'Sign In' : 'Enter Console') }}</button>
           </form>
           <p v-if="loginErr" class="auth-msg err">{{ loginErr }}</p>
           <div class="auth-switch">
-            <a href="http://localhost:5173">Patient? Go to the patient portal</a>
+            <template v-if="doctorMode">
+              <a href="/">Administrator? Go to the admin console</a>
+            </template>
+            <template v-else>
+              <a href="http://localhost:5173">Patient? Go to the patient portal</a>
+              <br />
+              <a href="/doctor">Doctor? Sign in here</a>
+            </template>
           </div>
         </div>
+      </div>
+
+      <div v-else-if="tab === 'doctor'">
+        <DoctorView :token="token" :doctorName="admin.name" />
       </div>
 
       <div v-else-if="tab === 'bookings'">
@@ -89,7 +106,7 @@
             <div>
               <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
                 <span class="mono-pill">{{ b.appointmentNo }}</span>
-                <span :class="['status-pill', b.status === 'BOOKED' ? 'ok' : 'off']">{{ b.status }}</span>
+                <span :class="['status-pill', b.status === 'CANCELLED' ? 'off' : 'ok']">{{ b.status }}</span>
               </div>
               <div style="font-weight:600;font-size:16px;">
                 Patient: {{ b.patient?.name || b.patientId }} → {{ b.schedule?.doctorName }} ({{ b.schedule?.department }})
@@ -146,6 +163,10 @@
         </div>
       </div>
 
+      <div v-else-if="tab === 'pharmacy'">
+        <PharmacyAdminView :token="token" />
+      </div>
+
       <div v-else-if="tab === 'governance'" class="gov-panel">
         <div style="position:relative;z-index:2;">
           <span class="pill-glass">Spring Cloud Alibaba Live Tests</span>
@@ -169,6 +190,11 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { lang, toggleLang, initI18n, words } from './i18n'
+import PharmacyAdminView from './components/PharmacyAdminView.vue'
+import DoctorView from './components/DoctorView.vue'
+
+const doctorMode = window.location.pathname.replace(/\/+$/, '').endsWith('/doctor')
+if (doctorMode) document.title = 'N4 Clinic - Doctor Console'
 
 onMounted(() => { initI18n(); loadStats() })
 
@@ -204,6 +230,7 @@ async function loadStats() {
 const admin = ref(null)
 const token = ref('')
 const tab = ref('bookings')
+const role = computed(() => admin.value?.role || '')
 const username = ref('')
 const password = ref('')
 const loading = ref(false)
@@ -227,11 +254,25 @@ async function login() {
       body: JSON.stringify({ username: username.value, password: password.value })
     })
     const data = await res.json()
-    if (data.code === 200 && data.data.patient.username === 'Denji') {
-      admin.value = data.data.patient; token.value = data.data.token
-      await Promise.all([loadBookings(), loadSchedules()])
+    const patient = data.data?.patient
+    if (data.code === 200 && patient) {
+      if (doctorMode && patient.role !== 'DOCTOR') {
+        loginErr.value = 'This page is for doctors. Staff can use the admin console.'
+        return
+      }
+      if (!doctorMode && patient.role !== 'ADMIN' && patient.username !== 'Denji') {
+        loginErr.value = patient.role === 'DOCTOR'
+          ? 'Doctors sign in at the doctor portal (/doctor).'
+          : 'Clinic staff access only. Patients must use port 5173.'
+        return
+      }
+      admin.value = patient; token.value = data.data.token
+      tab.value = patient.role === 'DOCTOR' ? 'doctor' : 'bookings'
+      if (patient.role !== 'DOCTOR') {
+        await Promise.all([loadBookings(), loadSchedules()])
+      }
     } else if (data.code === 200) {
-      loginErr.value = 'Admin access only. Patients must use port 5173.'
+      loginErr.value = 'Clinic staff access only. Patients must use port 5173.'
     } else {
       loginErr.value = data.message || 'Invalid credentials'
     }

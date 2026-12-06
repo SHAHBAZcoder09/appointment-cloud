@@ -16,4 +16,5 @@ public class Patient implements Serializable {
     private String name;
     private String phone;
     private Integer age;
+    private String role;
 }

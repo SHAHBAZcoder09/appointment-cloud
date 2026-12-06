@@ -15,12 +15,13 @@ spring:
     password: ${TIDB_PASSWORD}
     hikari:
       maximum-pool-size: 5
-      minimum-idle: 1
-      idle-timeout: 180000
-      max-lifetime: 300000
+      minimum-idle: 0
+      idle-timeout: 60000
+      max-lifetime: 240000
       keepalive-time: 60000
       connection-timeout: 10000
-      validation-timeout: 5000
+      validation-timeout: 3000
+      connection-test-query: SELECT 1
   cloud:
     nacos:
       discovery:

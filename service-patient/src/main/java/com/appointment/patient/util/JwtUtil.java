@@ -16,10 +16,12 @@ public class JwtUtil {
         this.secret = secret;
     }
 
-    public String createToken(Integer userId, String username) {
+    public String createToken(Integer userId, String username, String role, String displayName) {
         long exp = System.currentTimeMillis() + 86400_000L;
         String header = b64("{\"alg\":\"HS256\",\"typ\":\"JWT\"}");
-        String payload = b64("{\"userId\":" + userId + ",\"username\":\"" + username + "\",\"exp\":" + exp + "}");
+        String safeRole = role == null || role.isBlank() ? "PATIENT" : role;
+        String safeName = displayName == null ? username : displayName;
+        String payload = b64("{\"userId\":" + userId + ",\"username\":\"" + username + "\",\"role\":\"" + safeRole + "\",\"displayName\":\"" + safeName + "\",\"exp\":" + exp + "}");
         String sig = sign(header + "." + payload);
         return header + "." + payload + "." + sig;
     }

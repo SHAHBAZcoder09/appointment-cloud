@@ -7,7 +7,8 @@ CREATE TABLE IF NOT EXISTS t_patient (
     password VARCHAR(100) NOT NULL,
     name VARCHAR(50) NOT NULL,
     phone VARCHAR(20),
-    age INT
+    age INT,
+    role VARCHAR(20) NOT NULL DEFAULT 'PATIENT'
 );
 
 CREATE TABLE IF NOT EXISTS t_schedule (
@@ -33,6 +34,44 @@ CREATE TABLE IF NOT EXISTS t_appointment (
 INSERT INTO t_patient (username, password, name, phone, age)
 SELECT 'Denji', '12345', 'Denji', '13800001111', 26
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'Denji');
+
+UPDATE t_patient SET role = 'ADMIN' WHERE username = 'Denji';
+
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'dr.malik', 'pass123', 'Dr. Malik', '9000000001', 40, 'DOCTOR'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.malik');
+
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'dr.sharry', 'pass123', 'Dr. Sharry', '9000000002', 38, 'DOCTOR'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.sharry');
+
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'dr.nasir', 'pass123', 'Dr. Nasir', '9000000003', 45, 'DOCTOR'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.nasir');
+
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'dr.ayesha', 'pass123', 'Dr. Ayesha Khan', '9000000004', 36, 'DOCTOR'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.ayesha');
+
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'dr.bilal', 'pass123', 'Dr. Bilal Raza', '9000000005', 42, 'DOCTOR'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.bilal');
+
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'dr.omar', 'pass123', 'Dr. Omar Farooq', '9000000006', 47, 'DOCTOR'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.omar');
+
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'dr.sana', 'pass123', 'Dr. Sana Iqbal', '9000000007', 34, 'DOCTOR'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.sana');
+
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'dr.hamza', 'pass123', 'Dr. Hamza Sheikh', '9000000008', 39, 'DOCTOR'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.hamza');
+
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'dr.zara', 'pass123', 'Dr. Zara Ahmed', '9000000009', 37, 'DOCTOR'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.zara');
 
 INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
 SELECT 'Dr. Malik', 'Cardiology', '2026-11-22', '09:00-11:00', 10, 5, 50.00
@@ -296,3 +335,107 @@ FROM t_patient p, t_schedule s
 WHERE p.username = 'Denji' AND s.doctor_name = 'Dr. Sharry' AND s.schedule_date = '2026-12-10' AND s.time_slot = '14:00-16:00'
   AND NOT EXISTS (SELECT 1 FROM t_appointment a WHERE a.appointment_no = 'APTDEMO0014')
 LIMIT 1;
+
+CREATE TABLE IF NOT EXISTS t_medicine (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    category VARCHAR(50) NOT NULL,
+    unit VARCHAR(20) NOT NULL DEFAULT 'unit',
+    price DECIMAL(10, 2) NOT NULL,
+    stock INT NOT NULL DEFAULT 0,
+    prescription_required TINYINT(1) NOT NULL DEFAULT 1,
+    active TINYINT(1) NOT NULL DEFAULT 1
+);
+
+CREATE TABLE IF NOT EXISTS t_prescription (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    appointment_id INT,
+    patient_id INT NOT NULL,
+    patient_name VARCHAR(50),
+    doctor_name VARCHAR(50),
+    status VARCHAR(20) NOT NULL DEFAULT 'ISSUED',
+    create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS t_prescription_item (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    prescription_id INT NOT NULL,
+    medicine_id INT NOT NULL,
+    dosage VARCHAR(100),
+    quantity INT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS t_pharmacy_order (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_no VARCHAR(50) NOT NULL UNIQUE,
+    prescription_id INT NOT NULL,
+    patient_id INT NOT NULL,
+    patient_name VARCHAR(50),
+    status VARCHAR(20) NOT NULL DEFAULT 'PLACED',
+    total_amount DECIMAL(10, 2) NOT NULL,
+    pickup_type VARCHAR(20) NOT NULL DEFAULT 'PICKUP',
+    create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS t_order_item (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    medicine_id INT NOT NULL,
+    quantity INT NOT NULL,
+    price DECIMAL(10, 2) NOT NULL
+);
+
+INSERT INTO t_medicine (name, category, unit, price, stock, prescription_required, active)
+SELECT 'Paracetamol 500mg', 'Pain relief', 'tablet', 2.50, 120, 0, 1
+WHERE NOT EXISTS (SELECT 1 FROM t_medicine WHERE name = 'Paracetamol 500mg');
+
+INSERT INTO t_medicine (name, category, unit, price, stock, prescription_required, active)
+SELECT 'Ibuprofen 400mg', 'Pain relief', 'tablet', 3.20, 90, 0, 1
+WHERE NOT EXISTS (SELECT 1 FROM t_medicine WHERE name = 'Ibuprofen 400mg');
+
+INSERT INTO t_medicine (name, category, unit, price, stock, prescription_required, active)
+SELECT 'Amoxicillin 250mg', 'Antibiotic', 'capsule', 5.50, 60, 1, 1
+WHERE NOT EXISTS (SELECT 1 FROM t_medicine WHERE name = 'Amoxicillin 250mg');
+
+INSERT INTO t_medicine (name, category, unit, price, stock, prescription_required, active)
+SELECT 'Cetirizine 10mg', 'Allergy', 'tablet', 1.80, 150, 0, 1
+WHERE NOT EXISTS (SELECT 1 FROM t_medicine WHERE name = 'Cetirizine 10mg');
+
+INSERT INTO t_medicine (name, category, unit, price, stock, prescription_required, active)
+SELECT 'Omeprazole 20mg', 'Digestive', 'capsule', 6.00, 70, 1, 1
+WHERE NOT EXISTS (SELECT 1 FROM t_medicine WHERE name = 'Omeprazole 20mg');
+
+INSERT INTO t_medicine (name, category, unit, price, stock, prescription_required, active)
+SELECT 'Vitamin C 500mg', 'Supplement', 'tablet', 1.20, 200, 0, 1
+WHERE NOT EXISTS (SELECT 1 FROM t_medicine WHERE name = 'Vitamin C 500mg');
+
+INSERT INTO t_medicine (name, category, unit, price, stock, prescription_required, active)
+SELECT 'Cough Syrup 100ml', 'Respiratory', 'bottle', 4.50, 40, 0, 1
+WHERE NOT EXISTS (SELECT 1 FROM t_medicine WHERE name = 'Cough Syrup 100ml');
+
+INSERT INTO t_medicine (name, category, unit, price, stock, prescription_required, active)
+SELECT 'Antiseptic Cream 30g', 'Skin care', 'tube', 3.80, 55, 0, 1
+WHERE NOT EXISTS (SELECT 1 FROM t_medicine WHERE name = 'Antiseptic Cream 30g');
+
+INSERT INTO t_prescription (appointment_id, patient_id, patient_name, doctor_name, status, create_time)
+SELECT a.id, p.id, p.name, s.doctor_name, 'ISSUED', NOW()
+FROM t_appointment a
+JOIN t_patient p ON p.id = a.patient_id
+JOIN t_schedule s ON s.id = a.schedule_id
+WHERE a.appointment_no = 'APTDEMO0008'
+  AND NOT EXISTS (SELECT 1 FROM t_prescription pr WHERE pr.appointment_id = a.id)
+LIMIT 1;
+
+INSERT INTO t_prescription_item (prescription_id, medicine_id, dosage, quantity)
+SELECT pr.id, m.id, '1 tablet twice daily', 10
+FROM t_prescription pr, t_medicine m
+WHERE pr.appointment_id = (SELECT id FROM t_appointment WHERE appointment_no = 'APTDEMO0008' LIMIT 1)
+  AND m.name = 'Paracetamol 500mg'
+  AND NOT EXISTS (SELECT 1 FROM t_prescription_item i WHERE i.prescription_id = pr.id AND i.medicine_id = m.id);
+
+INSERT INTO t_prescription_item (prescription_id, medicine_id, dosage, quantity)
+SELECT pr.id, m.id, '1 tablet daily', 20
+FROM t_prescription pr, t_medicine m
+WHERE pr.appointment_id = (SELECT id FROM t_appointment WHERE appointment_no = 'APTDEMO0008' LIMIT 1)
+  AND m.name = 'Vitamin C 500mg'
+  AND NOT EXISTS (SELECT 1 FROM t_prescription_item i WHERE i.prescription_id = pr.id AND i.medicine_id = m.id);

@@ -14,6 +14,7 @@
         <module>service-patient</module>
         <module>service-schedule</module>
         <module>service-appointment</module>
+        <module>service-pharmacy</module>
         <module>api-gateway</module>
     </modules>
 

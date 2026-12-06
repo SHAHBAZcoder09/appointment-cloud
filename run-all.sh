@@ -93,6 +93,7 @@ start_backend "patient :8071"     service-patient     ""                        
 start_backend "patient :8072"     service-patient     "-Dspring-boot.run.arguments=--server.port=8072"    patient2.log
 start_backend "schedule :8081"    service-schedule    ""                                                  schedule.log
 start_backend "appointment :8091" service-appointment ""                                                  appointment.log
+start_backend "pharmacy :8092"    service-pharmacy    ""                                                  pharmacy.log
 start_backend "gateway :7000"     api-gateway         ""                                                  gateway.log
 
 start_frontend "patient portal :5173" front-end    frontend.log
@@ -109,15 +110,24 @@ done
 
 if [ "$up" != "1" ]; then
   say "Gateway is not healthy. Last lines of each log:"
-  for f in logs/patient.log logs/schedule.log logs/appointment.log logs/gateway.log; do
+  for f in logs/patient.log logs/schedule.log logs/appointment.log logs/pharmacy.log logs/gateway.log; do
     echo "--- $f"; tail -n 15 "$f" 2>/dev/null
   done
   fail "Startup failed"
+fi
+
+say "Warming up services"
+TOKEN=$(curl -s -X POST http://localhost:7000/patient/login -H 'Content-Type: application/json' \
+  -d '{"username":"Denji","password":"12345"}' | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+if [ -n "$TOKEN" ]; then
+  curl -s -o /dev/null -H "Authorization: Bearer $TOKEN" http://localhost:7000/appointment/findAll
+  curl -s -o /dev/null -H "Authorization: Bearer $TOKEN" http://localhost:7000/pharmacy/medicines
+  curl -s -o /dev/null -H "Authorization: Bearer $TOKEN" http://localhost:7000/pharmacy/orders
 fi
 
 say "READY"
 echo "    Patient portal : http://localhost:5173   (Denji / 12345)"
 echo "    Admin portal   : http://localhost:5174"
 echo "    Gateway        : http://localhost:7000"
-echo "    Logs           : tail -f logs/patient.log logs/schedule.log logs/appointment.log logs/gateway.log"
+echo "    Logs           : tail -f logs/patient.log logs/schedule.log logs/appointment.log logs/pharmacy.log logs/gateway.log"
 echo "    Stop           : bash stop-all.sh"

@@ -54,16 +54,57 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         }
 
         String auth = request.getHeaders().getFirst("Authorization");
-        if (auth == null || !auth.startsWith("Bearer ") || !verifyToken(auth.substring(7))) {
-            ServerHttpResponse response = exchange.getResponse();
-            response.setStatusCode(HttpStatus.UNAUTHORIZED);
-            response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
-            byte[] bytes = "{\"code\":401,\"message\":\"Unauthorized: please log in first\"}".getBytes(StandardCharsets.UTF_8);
-            DataBuffer buffer = response.bufferFactory().wrap(bytes);
-            return response.writeWith(Mono.just(buffer));
+        if (auth == null || !auth.startsWith("Bearer ")) {
+            return unauthorized(exchange);
+        }
+        String token = auth.substring(7);
+        if (!verifyToken(token)) {
+            return unauthorized(exchange);
         }
 
-        return chain.filter(exchange);
+        String payload = payload(token);
+        String role = claimText(payload, "role");
+        String username = claimText(payload, "username");
+        String displayName = claimText(payload, "displayName");
+        String userId = claimNumber(payload, "userId");
+        ServerHttpRequest mutated = request.mutate()
+                .headers(headers -> {
+                    headers.set("X-User-Id", userId == null ? "0" : userId);
+                    headers.set("X-Username", username == null ? "" : username);
+                    headers.set("X-Display-Name", displayName == null ? "" : displayName);
+                    headers.set("X-User-Role", role == null ? "PATIENT" : role);
+                })
+                .build();
+        return chain.filter(exchange.mutate().request(mutated).build());
+    }
+
+    private Mono<Void> unauthorized(ServerWebExchange exchange) {
+        ServerHttpResponse response = exchange.getResponse();
+        response.setStatusCode(HttpStatus.UNAUTHORIZED);
+        response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
+        byte[] bytes = "{\"code\":401,\"message\":\"Unauthorized: please log in first\"}".getBytes(StandardCharsets.UTF_8);
+        DataBuffer buffer = response.bufferFactory().wrap(bytes);
+        return response.writeWith(Mono.just(buffer));
+    }
+
+    private String payload(String token) {
+        try {
+            String[] parts = token.split("\\.");
+            if (parts.length != 3) return "";
+            return new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private String claimText(String payload, String name) {
+        Matcher matcher = Pattern.compile("\"" + name + "\"\\s*:\\s*\"([^\"]*)\"").matcher(payload);
+        return matcher.find() ? matcher.group(1) : null;
+    }
+
+    private String claimNumber(String payload, String name) {
+        Matcher matcher = Pattern.compile("\"" + name + "\"\\s*:\\s*(\\d+)").matcher(payload);
+        return matcher.find() ? matcher.group(1) : null;
     }
 
     private boolean verifyToken(String token) {
@@ -76,8 +117,7 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
                     .encodeToString(mac.doFinal((parts[0] + "." + parts[1]).getBytes(StandardCharsets.UTF_8)));
             if (!expectedSig.equals(parts[2])) return false;
 
-            String payload = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
-            Matcher exp = Pattern.compile("\"exp\"\\s*:\\s*(\\d+)").matcher(payload);
+            Matcher exp = Pattern.compile("\"exp\"\\s*:\\s*(\\d+)").matcher(payload(token));
             return exp.find() && Long.parseLong(exp.group(1)) > System.currentTimeMillis();
         } catch (Exception e) {
             return false;

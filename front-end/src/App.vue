@@ -10,6 +10,7 @@
         <nav v-if="patient" class="n4-nav-links">
           <button @click="tab = 'schedules'" :class="['n4-nav-btn', { active: tab === 'schedules' }]">Specialists</button>
           <button @click="tab = 'appointments'" :class="['n4-nav-btn', { active: tab === 'appointments' }]">My Bookings</button>
+          <button @click="tab = 'pharmacy'" :class="['n4-nav-btn', { active: tab === 'pharmacy' }]">Pharmacy</button>
         </nav>
 
         <div class="n4-nav-right">
@@ -31,6 +32,7 @@
         <LoginView v-if="!patient" key="login" @logged-in="onLoggedIn" />
         <ScheduleListView v-else-if="tab === 'schedules'" key="schedules" :patient="patient" :token="token" :isAdmin="isAdmin" @booked="tab = 'appointments'" />
         <MyAppointmentsView v-else-if="tab === 'appointments'" key="appointments" :patient="patient" :token="token" />
+        <PharmacyPatientView v-else-if="tab === 'pharmacy'" key="pharmacy" :patient="patient" :token="token" />
       </Transition>
     </main>
     <AiChat v-if="patient" :token="token" />
@@ -43,6 +45,7 @@ import { lang, toggleLang, initI18n } from './i18n'
 import LoginView from './components/LoginView.vue'
 import ScheduleListView from './components/ScheduleListView.vue'
 import MyAppointmentsView from './components/MyAppointmentsView.vue'
+import PharmacyPatientView from './components/PharmacyPatientView.vue'
 import AiChat from './components/AiChat.vue'
 
 onMounted(() => initI18n())
@@ -50,7 +53,7 @@ onMounted(() => initI18n())
 const patient = ref(null)
 const token = ref('')
 const tab = ref('schedules')
-const isAdmin = computed(() => patient.value?.username === 'Denji')
+const isAdmin = computed(() => patient.value?.role === 'ADMIN' || patient.value?.username === 'Denji')
 
 function goHome() {
   if (patient.value) tab.value = 'schedules'

@@ -55,6 +55,16 @@
         <div class="field">
           <label>Password</label>
           <input v-model="reg.password" type="password" placeholder="Create a password" required />
+          <div class="pw-meter">
+            <div class="pw-bars">
+              <span v-for="n in 5" :key="n" :class="{ on: passwordScore >= n, strong: passwordStrong }"></span>
+            </div>
+            <ul class="pw-rules">
+              <li v-for="rule in passwordRules" :key="rule.key" :class="{ ok: rule.ok }">
+                <span class="tick">{{ rule.ok ? '✓' : '•' }}</span>{{ rule.label }}
+              </li>
+            </ul>
+          </div>
         </div>
         <div style="display:flex;gap:12px;">
           <div class="field" style="flex:2;">
@@ -66,7 +76,7 @@
             <input v-model.number="reg.age" type="number" min="1" max="120" required />
           </div>
         </div>
-        <button :disabled="loading" type="submit" class="btn-orange-full">
+        <button :disabled="loading || !passwordStrong" type="submit" class="btn-orange-full">
           {{ loading ? 'Creating account...' : 'Create Account' }}
         </button>
       </form>
@@ -93,6 +103,19 @@ const reg = reactive({ name: '', username: '', password: '', phone: '', age: 25 
 const loading = ref(false)
 const msg = ref('')
 const isError = ref(false)
+
+const passwordRules = computed(() => {
+  const pw = reg.password || ''
+  return [
+    { key: 'len', ok: pw.length >= 8, label: 'At least 8 characters' },
+    { key: 'upper', ok: /[A-Z]/.test(pw), label: 'One uppercase letter' },
+    { key: 'lower', ok: /[a-z]/.test(pw), label: 'One lowercase letter' },
+    { key: 'number', ok: /[0-9]/.test(pw), label: 'One number' },
+    { key: 'special', ok: /[^A-Za-z0-9\s]/.test(pw), label: 'One special character (@ # $ !)' }
+  ]
+})
+const passwordScore = computed(() => passwordRules.value.filter(rule => rule.ok).length)
+const passwordStrong = computed(() => passwordScore.value === passwordRules.value.length)
 
 const heroRef = ref(null)
 const mx = ref(0)
@@ -122,14 +145,28 @@ async function login() {
       body: JSON.stringify({ username: username.value, password: password.value })
     })
     const data = await res.json()
-    if (data.code === 200) emit('logged-in', data.data)
-    else { msg.value = data.message || 'Invalid credentials'; isError.value = true }
+    if (data.code === 200) {
+      if (data.data?.patient?.role === 'DOCTOR') {
+        msg.value = 'Doctors sign in at the clinic console (port 5174).'
+        isError.value = true
+        return
+      }
+      emit('logged-in', data.data)
+    } else {
+      msg.value = data.message || 'Invalid credentials'
+      isError.value = true
+    }
   } catch (e) {
     msg.value = 'Network error: ' + e.message; isError.value = true
   } finally { loading.value = false }
 }
 
 async function register() {
+  if (!passwordStrong.value) {
+    msg.value = 'Choose a stronger password: 8+ characters with uppercase, lowercase, a number and a symbol.'
+    isError.value = true
+    return
+  }
   if (!/^\d{10}$/.test(reg.phone)) {
     msg.value = 'Phone number must be exactly 10 digits.'; isError.value = true; return
   }

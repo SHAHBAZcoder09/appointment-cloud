@@ -33,6 +33,7 @@ services:
       - "8072:8072"
       - "8081:8081"
       - "8091:8091"
+      - "8092:8092"
     command: tail -f /dev/null
 
   frontend-dev:

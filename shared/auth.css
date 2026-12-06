@@ -125,3 +125,32 @@
 .auth-switch { margin-top: 18px; text-align: center; font-size: 13px; }
 .auth-switch a { color: rgba(255,255,255,0.75); text-decoration: none; font-weight: 500; transition: color 0.15s; }
 .auth-switch a:hover { color: #e86c2c; }
+
+.pw-meter { margin-top: 8px; }
+.pw-bars { display: flex; gap: 4px; margin-bottom: 8px; }
+.pw-bars span {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.14);
+  transition: background 0.18s ease;
+}
+.pw-bars span.on { background: #f59e0b; }
+.pw-bars span.strong { background: #34d399; }
+.pw-rules {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+}
+.pw-rules li {
+  font-size: 11px;
+  color: rgba(255,255,255,0.55);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.pw-rules li.ok { color: #6ee7b7; }
+.tick { width: 12px; display: inline-block; text-align: center; }

@@ -4,6 +4,7 @@ import com.appointment.common.entity.Patient;
 import com.appointment.common.entity.Result;
 import com.appointment.patient.service.IPatientService;
 import com.appointment.patient.util.JwtUtil;
+import com.appointment.patient.util.PasswordUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.annotation.Resource;
 import org.springframework.beans.factory.annotation.Value;
@@ -28,12 +29,15 @@ public class PatientController {
         String username = body.get("username");
         String password = body.get("password");
         Patient p = patientService.getOne(new LambdaQueryWrapper<Patient>()
-                .eq(Patient::getUsername, username)
-                .eq(Patient::getPassword, password));
-        if (p == null) {
+                .eq(Patient::getUsername, username));
+        if (p == null || !PasswordUtil.matches(password, p.getPassword())) {
             return Result.fail(401, "Invalid username or password");
         }
-        String token = jwtUtil.createToken(p.getId(), p.getUsername());
+        if (PasswordUtil.needsUpgrade(p.getPassword())) {
+            p.setPassword(PasswordUtil.hash(password));
+            patientService.updateById(p);
+        }
+        String token = jwtUtil.createToken(p.getId(), p.getUsername(), p.getRole(), p.getName());
         p.setPassword(null);
         Map<String, Object> res = new HashMap<>();
         res.put("token", token);
@@ -46,11 +50,18 @@ public class PatientController {
         if (patient.getUsername() == null || patient.getPassword() == null || patient.getName() == null) {
             return Result.fail(400, "Username, password, and name are required");
         }
+        String policyError = PasswordUtil.validate(patient.getPassword());
+        if (policyError != null) {
+            return Result.fail(400, policyError);
+        }
         Long exists = patientService.count(new LambdaQueryWrapper<Patient>()
                 .eq(Patient::getUsername, patient.getUsername()));
         if (exists > 0) {
             return Result.fail(400, "Username already exists");
         }
+        patient.setId(null);
+        patient.setRole("PATIENT");
+        patient.setPassword(PasswordUtil.hash(patient.getPassword()));
         patientService.save(patient);
         patient.setPassword(null);
         return Result.ok(patient);
