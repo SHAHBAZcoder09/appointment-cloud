@@ -4,7 +4,10 @@
       <div class="banner-inner">
         <div>
           <span class="pill-glass">Doctor Console</span>
-          <h2>My appointments <span>&amp; prescriptions.</span></h2>
+          <h2>
+            <span v-for="(w, i) in words('My appointments')" :key="'dh1' + i" class="hover-word">{{ w }}</span><br />
+            <span class="hero-fade"><span v-for="(w, i) in words('& prescriptions.')" :key="'dh2' + i" class="hover-word">{{ w }}</span></span>
+          </h2>
           <p class="hero-sub" style="margin-bottom: 0;">{{ doctorName }}</p>
         </div>
         <div class="stats-row">
@@ -19,7 +22,7 @@
 
     <h3 class="doctor-section">Appointments</h3>
     <div class="doctor-list">
-      <div v-for="a in appointments" :key="a.id" class="row-card">
+      <div v-for="(a, i) in appointments" :key="a.id" class="row-card" :style="{ animationDelay: Math.min(i, 8) * 45 + 'ms' }">
         <div>
           <div class="doctor-head">
             <span class="mono-pill">{{ a.appointmentNo }}</span>
@@ -56,7 +59,7 @@
 
     <h3 class="doctor-section" style="margin-top: 26px;">My prescriptions</h3>
     <div class="doctor-list">
-      <div v-for="p in prescriptions" :key="p.id" class="row-card">
+      <div v-for="(p, i) in prescriptions" :key="p.id" class="row-card" :style="{ animationDelay: Math.min(i, 8) * 45 + 'ms' }">
         <div>
           <div class="doctor-head">
             <span class="mono-pill">#{{ p.id }}</span>
@@ -76,6 +79,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { words } from '../admin-portal/src/i18n.js'
 
 const props = defineProps({
   token: { type: String, default: '' },
@@ -178,8 +182,11 @@ onMounted(loadAll)
 </script>
 
 <style scoped>
-.doctor-section { font-size: 20px; letter-spacing: -0.02em; margin: 0 0 12px; }
+.hero-banner { animation: fadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.hero-fade { color: rgba(255,255,255,0.80); }
+.doctor-section { font-size: 20px; letter-spacing: -0.02em; margin: 0 0 12px; animation: fadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .doctor-list { display: grid; gap: 12px; }
+.doctor-list .row-card { animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .doctor-head { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
 .doctor-title { font-size: 16px; font-weight: 600; }
 .doctor-meta { font-size: 13px; color: rgba(255,255,255,0.72); margin-top: 4px; }
@@ -190,6 +197,7 @@ onMounted(loadAll)
   border-radius: 20px;
   background: rgba(10,9,8,0.18);
   border: 1px solid rgba(255,255,255,0.18);
+  animation: fadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .prescribe-card .add-grid { margin-bottom: 0; }
 .add-grid select {

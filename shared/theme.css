@@ -94,6 +94,8 @@
 .metric-glass b, .stat-box b { display: block; font-size: 26px; font-weight: 600; }
 .metric-glass span, .stat-box span { font-size: 12px; color: rgba(255,255,255,0.82); }
 
+.doc-card, .apt-card, .row-card { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease; }
+
 .doc-card:hover, .apt-card:hover, .row-card:hover {
   transform: translateY(-5px);
   border-color: rgba(255,255,255,0.46) !important;

@@ -218,7 +218,7 @@ onMounted(loadAll)
   border-radius: 22px; padding: 24px; background: #faf9f7; border: 1px solid #eceae4;
   display: flex; flex-direction: column; justify-content: space-between;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
-  animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 .doc-card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(24,24,27,0.08); border-color: #d6d3cd; }
 .doc-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }

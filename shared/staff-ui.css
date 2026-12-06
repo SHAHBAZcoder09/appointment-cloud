@@ -25,6 +25,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
 }
 .mono-pill {
   font-size: 12px;
@@ -44,7 +45,9 @@
   background: #fff;
   cursor: pointer;
   font-weight: 500;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
 }
+.btn-outline:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(0,0,0,0.16); }
 .btn-orange {
   padding: 10px 16px;
   border-radius: 999px;
@@ -53,7 +56,9 @@
   color: #fff;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
 }
+.btn-orange:hover { background: #d45d20; transform: translateY(-1px); box-shadow: 0 8px 18px rgba(232,108,44,0.28); }
 .btn-danger {
   padding: 8px 14px;
   border-radius: 999px;
@@ -62,7 +67,10 @@
   color: #dc2626;
   font-weight: 600;
   cursor: pointer;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
 }
+.btn-danger:hover { transform: translateY(-1px); box-shadow: 0 8px 18px rgba(220,38,38,0.18); }
+.btn-outline:active:not(:disabled), .btn-orange:active:not(:disabled), .btn-danger:active:not(:disabled) { transform: scale(0.97); }
 .empty-box {
   padding: 36px;
   text-align: center;

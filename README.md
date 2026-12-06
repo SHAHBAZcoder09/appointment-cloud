@@ -27,9 +27,11 @@
 | `service-patient` | Login, JWT, registration, Redis cache | 8071 / 8072 |
 | `service-schedule` | Doctor schedules, quota, cache, Nacos config | 8081 |
 | `service-appointment` | Booking flow, OpenFeign, LoadBalancer, Sentinel, DeepSeek | 8091 |
+| `service-pharmacy` | Medicines, doctor prescriptions, pharmacy orders, stock | 8092 |
 | `api-gateway` | Routing, CORS, JWT filter | 7000 |
 | `front-end` | Patient portal | 5173 |
 | `admin-portal` | Admin console | 5174 |
+| `doctor-portal` | Doctor console | 5175 |
 
 ## Run
 
@@ -88,10 +90,12 @@ cd /workspace/service-patient && mvn spring-boot:run -Dspring-boot.run.arguments
 docker exec -it appointment-frontend sh
 cd /workspace/front-end    && npm install && npm run dev
 cd /workspace/admin-portal && npm install && npm run dev
+cd /workspace/doctor-portal && npm install && npm run dev
 ```
 
 - Patient portal: http://localhost:5173
 - Admin console: http://localhost:5174
+- Doctor portal: http://localhost:5175
 
 ## Environment
 
@@ -112,8 +116,14 @@ cd /workspace/admin-portal && npm install && npm run dev
 
 | Role | Username | Password |
 | --- | --- | --- |
-| Admin | `Denji` | `12345` |
-| Patient | register | — |
+| Admin | `Denji` | `Denji#1769` |
+| Doctor | `dr.malik` | `Dr.malik#1769` |
+| Doctor | `dr.ayesha` | `Dr.ayesha#1769` |
+| Patient | `sara` | `Sara#1769` |
+| Patient | `ahmed` | `Ahmed#1769` |
+| New patient | self-registration | must pass the strength policy |
+
+The seed contains 10 doctors and 8 patients. Every demo account follows the same pattern: capitalize the name and append `#1769` (for example `dr.nasir` / `Dr.nasir#1769`, `maria` / `Maria#1769`). Passwords are stored as PBKDF2 hashes; new passwords need 8+ characters with upper case, lower case, a number and a symbol.
 
 ## Endpoints
 

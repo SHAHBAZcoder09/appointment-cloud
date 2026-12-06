@@ -22,7 +22,7 @@
             <button @click="logout" class="n4-pill-orange">Logout</button>
           </template>
           <button @click="toggleLang" class="n4-pill-subtle">{{ lang === 'en' ? '中文' : 'EN' }}</button>
-          <a href="http://localhost:5174" class="n4-pill-subtle" style="text-decoration:none;">Admin Console ↗</a>
+          <a href="http://localhost:5174" class="n4-pill-subtle" style="text-decoration:none;">Switch to Admin ↗</a>
         </div>
       </div>
     </header>
@@ -91,7 +91,7 @@ function logout() {
 .n4-nav-btn:hover { color: #fff; transform: translateY(-1px); }
 .n4-nav-btn:active { transform: scale(0.96); }
 .n4-nav-btn.active { background: rgba(255,255,255,0.18); color: #fff; }
-.n4-nav-right { display: flex; align-items: center; gap: 10px; }
+.n4-nav-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .n4-user-tag { font-size: 13px; color: rgba(255,255,255,0.85); display: flex; align-items: center; gap: 6px; }
 .n4-pill-orange {
   padding: 7px 16px; border-radius: 999px; border: none;
@@ -100,7 +100,9 @@ function logout() {
 }
 .n4-pill-orange:hover { background: #d45d20; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(232,108,44,0.3); }
 .n4-pill-orange:active { transform: scale(0.96); }
-.n4-pill-subtle { padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 12px; color: #e4e4e7; }
+.n4-pill-subtle { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 12px; color: #e4e4e7; transition: background 0.18s ease, transform 0.14s ease, color 0.18s ease; }
+.n4-pill-subtle:hover { background: rgba(255,255,255,0.2); color: #fff; transform: translateY(-1px); }
+.n4-pill-subtle:active { transform: scale(0.96); }
 .n4-main { width: min(92vw, 1520px); max-width: 1520px; margin: 0 auto; padding: 28px 24px 60px; }
 
 button { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease; }

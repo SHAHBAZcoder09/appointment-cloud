@@ -7,6 +7,11 @@ const dict = {
   'Governance Suite': '治理套件',
   'Logout': '退出登录',
   'Patient Portal ↗': '患者门户 ↗',
+  'Admin Console ↗': '管理后台 ↗',
+  'Doctor Portal ↗': '医生门户 ↗',
+  'Switch to Admin ↗': '切换至管理后台 ↗',
+  'Switch to Doctor ↗': '切换至医生门户 ↗',
+  'Switch to Patient ↗': '切换至患者门户 ↗',
 
   'N4 Clinic Operations': 'N4 诊所运营',
   'Clinic Operations,': '诊所运营，',
@@ -89,6 +94,7 @@ const dict = {
   'BOOKED': '已预约',
   'CANCELLED': '已取消',
   'COMPLETED': '已完成',
+  'ISSUED': '已开具',
 
   'Pharmacy': '药房',
   'Medicines': '药品',
@@ -113,6 +119,13 @@ const dict = {
   'Clinic Staff': '诊所员工',
   'N4 Doctor Portal': 'N4 医生门户',
   'Clinic Doctor': '诊所医生',
+  'N4 Doctor Console': 'N4 医生控制台',
+  'Sign in to see your appointments, complete visits and issue prescriptions.': '登录后查看您的预约、完成就诊并开具处方。',
+  'Signing in...': '正在登录...',
+  'Patient? Go to the patient portal': '患者？前往患者门户',
+  'Admin Console ↗': '管理后台 ↗',
+  'This page is for doctors. Use the admin console or the patient portal.': '此页面仅供医生使用。请使用管理控制台或患者门户。',
+  'Invalid username or password': '用户名或密码错误',
   'Doctor sign in': '医生登录',
   'Doctor Username': '医生用户名',
   'Doctor username': '医生用户名',
@@ -136,10 +149,14 @@ const dict = {
   'Issue prescription': '开具处方',
   'No appointments for you.': '暂无您的预约。',
   'No prescriptions issued yet.': '暂未开具处方。',
-  'Prescription issued.': '处方已开具。'
+  'Prescription issued.': '处方已开具。',
+  'My prescriptions': '我的处方',
+  'Dosage (1 tablet daily)': '用法用量（每日一片）',
+  'Quantity': '数量'
 }
 
 const patterns = [
+  [/^Prescribe for (.+)$/, '为 $1 开具处方'],
   [/^Network error: (.+)$/, '网络错误：$1'],
   [/^Added (.+)!$/, '已添加 $1！'],
   [/^LoadBalancer → service-patient port (.+)$/, '负载均衡 → service-patient 端口 $1'],

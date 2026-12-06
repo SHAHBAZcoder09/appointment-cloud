@@ -21,13 +21,13 @@
             <button @click="logout" class="adm-logout">Logout</button>
           </template>
           <button @click="toggleLang" class="adm-sub adm-lang">{{ lang === 'en' ? '中文' : 'EN' }}</button>
-          <a href="http://localhost:5173" class="adm-sub" style="text-decoration:none;color:#e4e4e7;">Patient Portal ↗</a>
+          <a href="http://localhost:5175" class="adm-sub" style="text-decoration:none;color:#e4e4e7;">Switch to Doctor ↗</a>
         </div>
       </div>
     </header>
 
     <main class="adm-main">
-
+      <Transition name="fade-slide" mode="out-in">
       <div v-if="!admin" class="auth-bento">
         <div class="auth-hero" ref="heroRef" @mousemove="onMouseMove" @mouseleave="onMouseLeave">
           <div class="hero-content">
@@ -74,7 +74,10 @@
           <div class="banner-inner">
             <div>
               <span class="pill-glass">Live Clinic Feed · TiDB Cloud</span>
-              <h2>All Patient <span>Appointments.</span></h2>
+              <h2>
+                <span v-for="(w, i) in words('All Patient')" :key="'ah1' + i" class="hover-word">{{ w }}</span><br />
+                <span><span v-for="(w, i) in words('Appointments.')" :key="'ah2' + i" class="hover-word">{{ w }}</span></span>
+              </h2>
             </div>
             <div class="stats-row">
               <div class="stat-box"><b>{{ bookings.length }}</b><span>Total Records</span></div>
@@ -112,7 +115,10 @@
           <div class="banner-inner">
             <div>
               <span class="pill-glass">Specialist Schedules</span>
-              <h2>Doctors &amp; <span>availability.</span></h2>
+              <h2>
+                <span v-for="(w, i) in words('Doctors &')" :key="'ah3' + i" class="hover-word">{{ w }}</span><br />
+                <span><span v-for="(w, i) in words('availability.')" :key="'ah4' + i" class="hover-word">{{ w }}</span></span>
+              </h2>
             </div>
             <div class="stats-row">
               <div class="stat-box"><b>{{ schedules.length }}</b><span>Schedules</span></div>
@@ -169,6 +175,7 @@
           <pre class="console">{{ logs.join('\n') || 'Click any card above to run a live governance test...' }}</pre>
         </div>
       </div>
+      </Transition>
     </main>
   </div>
 </template>
@@ -318,16 +325,33 @@ async function testGateway() {
 
 <style>
 .adm-nav-wrap { padding: 18px 24px 0; width: min(92vw, 1520px); max-width: 1520px; margin: 0 auto; }
-.adm-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 999px; background: #18181b; color: #fff; }
-.adm-brand { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.adm-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 999px; color: #fff; animation: slideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.adm-brand { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: 14px; transition: opacity 0.15s; }
+.adm-brand:hover { opacity: 0.85; }
 .adm-links { display: flex; gap: 6px; }
-.adm-link { padding: 7px 14px; border-radius: 999px; border: none; background: transparent; color: rgba(255,255,255,0.72); font-size: 13px; cursor: pointer; }
+.adm-link { padding: 7px 14px; border-radius: 999px; border: none; background: transparent; color: rgba(255,255,255,0.72); font-size: 13px; cursor: pointer; transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease; }
+.adm-link:hover { color: #fff; transform: translateY(-1px); }
+.adm-link:active { transform: scale(0.96); }
 .adm-link.active { background: rgba(255,255,255,0.18); color: #fff; }
-.adm-right { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-.adm-logout { padding: 7px 16px; border-radius: 999px; border: none; background: #e86c2c; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
-.adm-sub { padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 12px; }
+.adm-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
+.adm-logout { padding: 7px 16px; border-radius: 999px; border: none; background: #e86c2c; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease; }
+.adm-logout:hover { background: #d45d20; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(232,108,44,0.3); }
+.adm-logout:active { transform: scale(0.96); }
+.adm-sub { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 12px; transition: background 0.18s ease, transform 0.14s ease, color 0.18s ease; }
+.adm-sub:hover { background: rgba(255,255,255,0.2); transform: translateY(-1px); }
+.adm-sub:active { transform: scale(0.96); }
 .adm-lang { border: 0; cursor: pointer; font-family: inherit; color: #e4e4e7; }
 .adm-main { width: min(92vw, 1520px); max-width: 1520px; margin: 0 auto; padding: 28px 24px 60px; }
+.adm-main .hero-banner { animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.adm-main .list-grid > .row-card, .adm-main .doc-grid > .doc-card { animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.adm-main .add-grid { animation: fadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.adm-main .gov-panel { animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.adm-main .doc-grid > .doc-card:nth-child(2n) { animation-delay: 40ms; }
+.adm-main .doc-grid > .doc-card:nth-child(3n) { animation-delay: 80ms; }
+.adm-main .list-grid > .row-card:nth-child(2n) { animation-delay: 35ms; }
+.adm-main .list-grid > .row-card:nth-child(3n) { animation-delay: 70ms; }
+button { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease; }
+button:active:not(:disabled) { transform: scale(0.97); }
 
 .pill-light { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #e4e4e7; font-size: 11px; font-weight: 600; color: #71717a; }
 

@@ -7,6 +7,8 @@ const dict = {
   'My Bookings': '我的预约',
   'Admin Console ↗': '管理后台 ↗',
   'Admin Console': '管理后台',
+  'Doctor Portal ↗': '医生门户 ↗',
+  'Switch to Admin ↗': '切换至管理后台 ↗',
   'Logout': '退出登录',
   'Sign Out': '退出登录',
 
