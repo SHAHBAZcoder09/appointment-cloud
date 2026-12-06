@@ -18,7 +18,7 @@
             <span>Gateway Uptime</span>
           </div>
           <div class="auth-stat">
-            <b>3 Services</b>
+            <b>5 Services</b>
             <span>Nacos Orchestrated</span>
           </div>
         </div>
