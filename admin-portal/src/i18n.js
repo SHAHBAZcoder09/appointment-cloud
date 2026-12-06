@@ -33,6 +33,13 @@ const dict = {
   'No appointments in TiDB Cloud yet.': 'TiDB Cloud 中暂无预约。',
 
   'Specialist Schedules': '专家排班',
+  'Doctors': '医生',
+  'Doctors &': '医生与',
+  'availability.': '可预约时间。',
+  'Schedules': '排班数',
+  'Doctors Available': '可预约医生',
+  'Cloud Database': '云数据库',
+  'Patient? Go to the patient portal': '患者？前往患者门户',
   'Refresh': '刷新',
   'Doctor Name': '医生姓名',
   'Department': '科室',

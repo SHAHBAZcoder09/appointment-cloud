@@ -15,25 +15,15 @@
         </div>
         <div class="hero-metrics">
           <div class="metric-glass">
-            <b>{{ schedules.length }}</b>
+            <b>{{ doctorCount }}</b>
             <span>Doctors Available</span>
           </div>
           <div class="metric-glass">
             <b>{{ totalOpenSlots }}</b>
-            <span>Open Slots Today</span>
+            <span>Open Slots</span>
           </div>
         </div>
       </div>
-    </div>
-
-    <form @submit.prevent="askAi" class="ai-bar">
-      <span class="ai-badge">DeepSeek AI</span>
-      <input v-model="symptoms" placeholder="Describe symptoms (e.g. skin rash, chest pain, child fever)..." class="ai-input" />
-      <button :disabled="aiLoading" type="submit" class="btn-orange-pill">{{ aiLoading ? "Thinking..." : "Ask AI" }}</button>
-    </form>
-    <div v-if="aiReply" class="ai-reply">
-      <div><b>{{ aiSource }}:</b> {{ aiReply }}</div>
-      <button @click="aiReply = ''" class="ai-close">✕</button>
     </div>
 
     <div class="toolbar">
@@ -64,14 +54,17 @@
     <p v-if="loading" style="color:#71717a;font-size:14px;">Loading specialists...</p>
 
     <div class="doc-grid">
-      <div v-for="(s, idx) in filtered" :key="s.id" class="doc-card" :style="{ animationDelay: (idx * 45) + 'ms' }">
+      <div v-for="(s, idx) in doctorCards" :key="s.id" class="doc-card" :style="{ animationDelay: (idx * 45) + 'ms' }">
         <div>
           <div class="doc-top">
             <span class="dept-tag">{{ s.department }}</span>
             <span class="fee-tag">¥{{ s.fee }}</span>
           </div>
           <h3 class="doc-name">{{ s.doctorName }}</h3>
-          <div class="doc-meta">{{ s.scheduleDate }} · {{ s.timeSlot }}</div>
+          <div class="doc-meta">
+            {{ s.scheduleDate }} · {{ s.timeSlot }}
+            <span v-if="s.slots.length > 1"> · +{{ s.slots.length - 1 }} more date{{ s.slots.length > 2 ? 's' : '' }}</span>
+          </div>
 
           <div class="quota-box">
             <div class="quota-labels">
@@ -97,7 +90,7 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
-import { words, lang } from '../i18n'
+import { words } from '../i18n'
 
 const props = defineProps(['patient', 'token', 'isAdmin'])
 const emit = defineEmits(['booked'])
@@ -110,36 +103,37 @@ const showAdd = ref(false)
 const newDoc = reactive({ doctorName: '', department: '', scheduleDate: '2026-11-25', timeSlot: '09:00-11:00', totalQuota: 5, fee: 45 })
 const loading = ref(false)
 const bookingId = ref(null)
-const symptoms = ref('')
-const aiReply = ref('')
-const aiSource = ref('')
-const aiLoading = ref(false)
 const statusMsg = ref('')
 const isError = ref(false)
 
-const departments = computed(() => ['All', ...new Set(schedules.value.map(s => s.department))])
-const totalOpenSlots = computed(() => schedules.value.reduce((acc, s) => acc + (s.availableQuota || 0), 0))
+const today = (() => {
+  const d = new Date()
+  const pad = n => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+})()
+const upcoming = computed(() => schedules.value.filter(s => String(s.scheduleDate) >= today))
+const doctorCount = computed(() => new Set(upcoming.value.map(s => s.doctorName)).size)
+const departments = computed(() => ['All', ...new Set(upcoming.value.map(s => s.department))])
+const totalOpenSlots = computed(() => upcoming.value.reduce((acc, s) => acc + (s.availableQuota || 0), 0))
 const filtered = computed(() =>
-  schedules.value.filter(s =>
+  upcoming.value.filter(s =>
     (selectedDept.value === 'All' || s.department === selectedDept.value) &&
     (s.doctorName.toLowerCase().includes(search.value.toLowerCase()) ||
      s.department.toLowerCase().includes(search.value.toLowerCase()))
   )
 )
-
-async function askAi() {
-  if (!symptoms.value.trim()) return
-  aiLoading.value = true
-  try {
-    const res = await fetch('http://localhost:7000/appointment/ai/recommend', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${props.token}` },
-      body: JSON.stringify({ symptoms: symptoms.value, lang: lang.value })
-    })
-    const data = await res.json()
-    if (data.code === 200) { aiReply.value = data.data.advice; aiSource.value = data.data.source }
-  } finally { aiLoading.value = false }
-}
+// One card per doctor. A doctor with several future dates shows the nearest one.
+const doctorCards = computed(() => {
+  const groups = new Map()
+  for (const s of filtered.value) {
+    if (!groups.has(s.doctorName)) groups.set(s.doctorName, [])
+    groups.get(s.doctorName).push(s)
+  }
+  return [...groups.values()].map(slots => {
+    slots.sort((a, b) => (a.scheduleDate + a.timeSlot).localeCompare(b.scheduleDate + b.timeSlot))
+    return { ...slots[0], slots }
+  })
+})
 
 async function loadAll() {
   loading.value = true
@@ -195,27 +189,10 @@ onMounted(loadAll)
 </script>
 
 <style scoped>
-.hero-panel {
-  position: relative; overflow: hidden; border-radius: 24px; padding: 34px 36px; margin-bottom: 24px; color: #fff;
-  background: linear-gradient(135deg, #4b4744 0%, #7c685c 45%, #c86d36 100%);
-}
-.hero-inner { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
-.hero-pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.18); backdrop-filter: blur(8px); font-size: 12px; margin-bottom: 14px; }
 .dot { width: 8px; height: 8px; border-radius: 50%; }
 .dot.open { background: #4ade80; box-shadow: 0 0 8px #4ade80; }
 .dot.paused { background: #f87171; }
-.hero-title { margin: 0; font-size: 34px; line-height: 1.15; letter-spacing: -0.03em; font-weight: 600; }
-.hero-title span { color: rgba(255,255,255,0.78); font-weight: 500; }
-.hero-metrics { display: flex; gap: 12px; }
-.metric-glass { padding: 18px 22px; border-radius: 18px; min-width: 140px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.24); backdrop-filter: blur(12px); }
-.metric-glass b { display: block; font-size: 26px; font-weight: 600; }
-.metric-glass span { font-size: 12px; color: rgba(255,255,255,0.85); }
 
-.ai-bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:12px 16px; border-radius:999px; background:#faf9f7; border:1px solid #eceae4; margin-bottom:16px; }
-.ai-badge { padding:5px 12px; border-radius:999px; background:#18181b; color:#fdba74; font-size:11px; font-weight:700; }
-.ai-input { flex:1; min-width:200px; border:none; background:transparent; outline:none; font-size:13px; }
-.ai-reply { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:14px 18px; border-radius:16px; background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; font-size:13px; margin-bottom:18px; }
-.ai-close { border:none; background:transparent; color:#9a3412; cursor:pointer; font-weight:700; }
 .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
 .dept-pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .dept-pill { padding: 8px 16px; border-radius: 999px; border: 1px solid #e4e4e7; background: #fff; color: #52525b; font-size: 13px; font-weight: 500; cursor: pointer; }

@@ -6,6 +6,7 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
-    fs: { allow: ['..'] }
+    fs: { allow: ['..'] },
+    watch: { usePolling: true, interval: 300 }
   }
 })

@@ -19,32 +19,50 @@
             <span class="adm-user">{{ admin.name }} <span class="crown-glow" title="Admin"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fbbf24"><path d="M3 18h18v2H3v-2zm0-2l2-9 4.5 4L12 5l2.5 6L19 7l2 9H3z"/></svg></span></span>
             <button @click="logout" class="adm-logout">Logout</button>
           </template>
-          <a href="http://localhost:5173" class="adm-sub" style="text-decoration:none;color:#e4e4e7;">Patient Portal ↗</a>
           <button @click="toggleLang" class="adm-sub adm-lang">{{ lang === 'en' ? '中文' : 'EN' }}</button>
+          <a href="http://localhost:5173" class="adm-sub" style="text-decoration:none;color:#e4e4e7;">Patient Portal ↗</a>
         </div>
       </div>
     </header>
 
     <main class="adm-main">
 
-      <div v-if="!admin" class="login-bento">
-        <div class="hero-card">
-          <div class="hero-inner">
-            <span class="pill-glass">N4 Clinic Operations</span>
-            <h1><span v-for="(w,i) in words('Clinic Operations,')" :key="'h1a'+i" class="hover-word">{{ w }}</span><br /><span class="sub-line"><span v-for="(w,i) in words('centralized control.')" :key="'h1b'+i" class="hover-word">{{ w }}</span></span></h1>
-            <p><span v-for="(w,i) in words('Manage all patient appointments, doctor quotas, and live Spring Cloud Alibaba governance rules from one dedicated admin console.')" :key="'p'+i" class="hover-word">{{ w }}</span></p>
+      <div v-if="!admin" class="auth-bento">
+        <div class="auth-hero" ref="heroRef" @mousemove="onMouseMove" @mouseleave="onMouseLeave">
+          <div class="hero-content">
+            <div class="auth-badge parallax-soft" :style="softStyle">N4 Clinic Operations</div>
+            <div class="parallax-main" :style="mainStyle">
+              <h1 class="auth-hero-title">
+                <span v-for="(w,i) in words('Clinic Operations,')" :key="'h1a'+i" class="hover-word">{{ w }}</span><br />
+                <span><span v-for="(w,i) in words('centralized control.')" :key="'h1b'+i" class="hover-word">{{ w }}</span></span>
+              </h1>
+              <p class="auth-hero-sub">Manage all patient appointments, doctor quotas, and live Spring Cloud Alibaba governance rules from one dedicated admin console.</p>
+            </div>
+            <div class="auth-glass-stats parallax-deep" :style="deepStyle">
+              <div class="auth-stat"><b>{{ doctorCount }}</b><span>Doctors Available</span></div>
+              <div class="auth-stat"><b>TiDB</b><span>Cloud Database</span></div>
+            </div>
           </div>
         </div>
 
-        <div class="login-card">
-          <span class="pill-light">Restricted Access</span>
-          <h2>Sign in as Clinic Admin</h2>
-          <form @submit.prevent="login" class="form-stack">
-            <label>Admin Username<input v-model="username" placeholder="Admin username" required /></label>
-            <label>Password<input v-model="password" type="password" placeholder="Password" required /></label>
+        <div class="auth-form-card">
+          <div class="auth-badge-dark">Restricted Access</div>
+          <h2 class="auth-form-title">Sign in as Clinic Admin</h2>
+          <form @submit.prevent="login" class="auth-form">
+            <div class="field">
+              <label>Admin Username</label>
+              <input v-model="username" placeholder="Admin username" required />
+            </div>
+            <div class="field">
+              <label>Password</label>
+              <input v-model="password" type="password" placeholder="Password" required />
+            </div>
             <button :disabled="loading" type="submit" class="btn-ink">{{ loading ? 'Verifying...' : 'Enter Console' }}</button>
           </form>
-          <p v-if="loginErr" class="err-msg">{{ loginErr }}</p>
+          <p v-if="loginErr" class="auth-msg err">{{ loginErr }}</p>
+          <div class="auth-switch">
+            <a href="http://localhost:5173">Patient? Go to the patient portal</a>
+          </div>
         </div>
       </div>
 
@@ -87,8 +105,19 @@
       </div>
 
       <div v-else-if="tab === 'doctors'">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
-          <h2 style="margin:0;font-size:26px;letter-spacing:-0.02em;">Specialist Schedules</h2>
+        <div class="hero-banner">
+          <div class="banner-inner">
+            <div>
+              <span class="pill-glass">Specialist Schedules</span>
+              <h2>Doctors &amp; <span>availability.</span></h2>
+            </div>
+            <div class="stats-row">
+              <div class="stat-box"><b>{{ schedules.length }}</b><span>Schedules</span></div>
+              <div class="stat-box"><b>{{ doctorTotal }}</b><span>Doctors</span></div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
           <button @click="loadSchedules" class="btn-outline">Refresh</button>
         </div>
 
@@ -120,8 +149,8 @@
       <div v-else-if="tab === 'governance'" class="gov-panel">
         <div style="position:relative;z-index:2;">
           <span class="pill-glass">Spring Cloud Alibaba Live Tests</span>
-          <h2 style="margin:10px 0 6px;font-size:30px;letter-spacing:-0.03em;">Governance &amp; Resilience Suite</h2>
-          <p style="margin:0 0 22px;font-size:14px;opacity:0.85;">Verify Gateway, LoadBalancer, Sentinel Rate Limiter (429), Sentinel Fallback (503), and Nacos Config.</p>
+          <h2 class="hero-title" style="margin-bottom:6px;">Governance &amp; <span>Resilience Suite.</span></h2>
+          <p class="hero-sub">Verify Gateway, LoadBalancer, Sentinel Rate Limiter (429), Sentinel Fallback (503), and Nacos Config.</p>
 
           <div class="gov-grid">
             <button @click="testLB" class="gov-card"><b>1. LoadBalancer</b><span>Alternate 8071 / 8072</span></button>
@@ -141,7 +170,36 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { lang, toggleLang, initI18n, words } from './i18n'
 
-onMounted(() => initI18n())
+onMounted(() => { initI18n(); loadStats() })
+
+const heroRef = ref(null)
+const mx = ref(0)
+const my = ref(0)
+function onMouseMove(e) {
+  if (!heroRef.value) return
+  const rect = heroRef.value.getBoundingClientRect()
+  mx.value = ((e.clientX - rect.left) / rect.width - 0.5) * 2
+  my.value = ((e.clientY - rect.top) / rect.height - 0.5) * 2
+}
+function onMouseLeave() { mx.value = 0; my.value = 0 }
+const softStyle = computed(() => ({ transform: `translate3d(${mx.value * 6}px, ${my.value * 5}px, 0)` }))
+const mainStyle = computed(() => ({ transform: `translate3d(${mx.value * 12}px, ${my.value * 9}px, 0)` }))
+const deepStyle = computed(() => ({ transform: `translate3d(${mx.value * 16}px, ${my.value * 12}px, 0)` }))
+
+const doctorCount = ref('—')
+async function loadStats() {
+  try {
+    const res = await fetch('http://localhost:7000/schedule/findAll')
+    const data = await res.json()
+    const d = new Date()
+    const pad = n => String(n).padStart(2, '0')
+    const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+    const upcoming = (data.data || []).filter(s => String(s.scheduleDate) >= today)
+    doctorCount.value = new Set(upcoming.map(s => s.doctorName)).size
+  } catch {
+    doctorCount.value = '—'
+  }
+}
 
 const admin = ref(null)
 const token = ref('')
@@ -158,6 +216,7 @@ const newDoc = reactive({ doctorName: '', department: '', scheduleDate: '2026-11
 const logs = ref([])
 
 const activeCount = computed(() => bookings.value.filter(b => b.status === 'BOOKED').length)
+const doctorTotal = computed(() => new Set(schedules.value.map(s => s.doctorName)).size)
 function log(t) { logs.value.unshift(`[${new Date().toLocaleTimeString('en-GB', { hour12: false })}] ${t}`) }
 
 async function login() {
@@ -243,6 +302,7 @@ async function testGateway() {
 
 
 <style src="../../shared/theme.css"></style>
+<style src="../../shared/auth.css"></style>
 
 <style>
 .adm-nav-wrap { padding: 18px 24px 0; width: min(92vw, 1520px); max-width: 1520px; margin: 0 auto; }
@@ -257,32 +317,11 @@ async function testGateway() {
 .adm-lang { border: 0; cursor: pointer; font-family: inherit; color: #e4e4e7; }
 .adm-main { width: min(92vw, 1520px); max-width: 1520px; margin: 0 auto; padding: 28px 24px 60px; }
 
-.login-bento { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
-@media (max-width: 820px) { .login-bento { grid-template-columns: 1fr; } }
-.hero-card, .hero-banner, .gov-panel { position: relative; overflow: hidden; border-radius: 24px; padding: 38px 34px; color: #fff; background: linear-gradient(155deg,#52555a,#8f7a6d,#d87433); }
-.hero-banner { padding: 30px 34px; margin-bottom: 20px; }
-.hero-inner { position: relative; z-index: 2; }
-.hero-inner h1 { font-size: 36px; line-height: 1.15; letter-spacing: -0.03em; margin: 22px 0 12px; }
-.hero-inner h1 span, .banner-inner h2 span { color: rgba(255,255,255,0.78); font-weight: 500; }
-.banner-inner { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
-.banner-inner h2 { margin: 10px 0 0; font-size: 32px; letter-spacing: -0.03em; }
-.stats-row { display: flex; gap: 12px; }
-.stat-box { padding: 16px 20px; border-radius: 16px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(10px); }
-.stat-box b { display: block; font-size: 24px; }
-.stat-box span { font-size: 12px; opacity: 0.85; }
-.pill-glass { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,0.18); font-size: 12px; }
 .pill-light { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #e4e4e7; font-size: 11px; font-weight: 600; color: #71717a; }
 
-.login-card { border-radius: 24px; padding: 38px 34px; background: #faf9f7; border: 1px solid #eceae4; display: flex; flex-direction: column; justify-content: center; }
-.login-card h2 { margin: 10px 0 20px; font-size: 24px; }
-.form-stack { display: flex; flex-direction: column; gap: 14px; }
-.form-stack label { font-size: 12px; font-weight: 600; color: #52525b; display: flex; flex-direction: column; gap: 6px; }
-.form-stack input { padding: 11px 14px; border-radius: 12px; border: 1px solid #e4e4e7; font-size: 14px; }
-.btn-ink { padding: 12px; border-radius: 999px; border: none; background: #18181b; color: #fff; font-weight: 600; cursor: pointer; }
 .btn-outline { padding: 8px 16px; border-radius: 999px; border: 1px solid #e4e4e7; background: #fff; cursor: pointer; font-weight: 500; }
 .btn-orange { padding: 10px 16px; border-radius: 999px; border: none; background: #e86c2c; color: #fff; font-weight: 600; cursor: pointer; }
 .btn-danger { padding: 8px 14px; border-radius: 999px; border: none; background: #fef2f2; color: #dc2626; font-weight: 600; cursor: pointer; }
-.err-msg { color: #dc2626; font-size: 13px; margin-top: 12px; }
 
 .list-grid { display: grid; gap: 12px; }
 .row-card { border-radius: 18px; padding: 18px 22px; background: #faf9f7; border: 1px solid #eceae4; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
@@ -304,5 +343,4 @@ async function testGateway() {
 .gov-card b { display: block; font-size: 15px; margin-bottom: 4px; }
 .gov-card span { font-size: 12px; opacity: 0.82; }
 .console { margin: 0; padding: 16px; border-radius: 14px; min-height: 150px; background: rgba(15,15,18,0.78); color: #fdba74; font-size: 13px; white-space: pre-wrap; }
-.sub-line { color:rgba(255,255,255,0.78); font-weight:500; }
 </style>

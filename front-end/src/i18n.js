@@ -47,6 +47,13 @@ const dict = {
   'Clinic booking is PAUSED': '诊所预约已暂停',
   'Ask AI': '咨询 AI',
   'Thinking...': '思考中...',
+  'DeepSeek AI': 'DeepSeek AI',
+  'Online': '在线',
+  'Clear': '清空',
+  'Describe your symptoms...': '请描述您的症状...',
+  'Hi, I am DeepSeek. Tell me your symptoms and I will suggest the right department.':
+    '您好，我是 DeepSeek。请描述您的症状，我会为您推荐合适的科室。',
+  'The assistant could not answer. Please try again.': '助手暂时无法回答，请重试。',
   'Sentinel Fallback': 'Sentinel 降级',
   'All': '全部',
   'Refresh': '刷新',

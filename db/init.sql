@@ -171,6 +171,34 @@ WHERE NOT EXISTS (
     WHERE doctor_name = 'Dr. Sharry' AND schedule_date = '2026-12-10' AND time_slot = '14:00-16:00'
 );
 
+INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
+SELECT 'Dr. Nasir', 'Pediatrics', '2026-12-11', '09:00-11:00', 6, 6, 40.00
+WHERE NOT EXISTS (
+    SELECT 1 FROM t_schedule
+    WHERE doctor_name = 'Dr. Nasir' AND schedule_date = '2026-12-11' AND time_slot = '09:00-11:00'
+);
+
+INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
+SELECT 'Dr. Ayesha Khan', 'Neurology', '2026-12-11', '14:00-16:00', 8, 8, 60.00
+WHERE NOT EXISTS (
+    SELECT 1 FROM t_schedule
+    WHERE doctor_name = 'Dr. Ayesha Khan' AND schedule_date = '2026-12-11' AND time_slot = '14:00-16:00'
+);
+
+INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
+SELECT 'Dr. Bilal Raza', 'Orthopedics', '2026-12-12', '09:00-11:00', 10, 10, 55.00
+WHERE NOT EXISTS (
+    SELECT 1 FROM t_schedule
+    WHERE doctor_name = 'Dr. Bilal Raza' AND schedule_date = '2026-12-12' AND time_slot = '09:00-11:00'
+);
+
+INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
+SELECT 'Dr. Omar Farooq', 'Ophthalmology', '2026-12-12', '14:00-16:00', 6, 6, 45.00
+WHERE NOT EXISTS (
+    SELECT 1 FROM t_schedule
+    WHERE doctor_name = 'Dr. Omar Farooq' AND schedule_date = '2026-12-12' AND time_slot = '14:00-16:00'
+);
+
 INSERT INTO t_appointment (appointment_no, patient_id, schedule_id, status, create_time)
 SELECT 'APTDEMO0001', p.id, s.id, 'BOOKED', '2026-12-01 10:00:00'
 FROM t_patient p, t_schedule s

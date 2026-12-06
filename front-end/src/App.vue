@@ -33,6 +33,7 @@
         <MyAppointmentsView v-else-if="tab === 'appointments'" key="appointments" :patient="patient" :token="token" />
       </Transition>
     </main>
+    <AiChat v-if="patient" :token="token" />
   </div>
 </template>
 
@@ -42,6 +43,7 @@ import { lang, toggleLang, initI18n } from './i18n'
 import LoginView from './components/LoginView.vue'
 import ScheduleListView from './components/ScheduleListView.vue'
 import MyAppointmentsView from './components/MyAppointmentsView.vue'
+import AiChat from './components/AiChat.vue'
 
 onMounted(() => initI18n())
 
@@ -65,6 +67,7 @@ function logout() {
 </script>
 
 <style src="../../shared/theme.css"></style>
+<style src="../../shared/auth.css"></style>
 
 <style>
 .n4-nav-wrap { padding: 18px 24px 0; width: min(92vw, 1520px); max-width: 1520px; margin: 0 auto; }

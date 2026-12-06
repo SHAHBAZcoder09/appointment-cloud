@@ -1,18 +1,22 @@
 <template>
   <div>
-    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px;">
-      <div>
-        <div class="pill-label">Patient Records</div>
-        <h2 class="sec-title">Your upcoming <span>&amp; past bookings.</span></h2>
+    <div class="hero-panel">
+      <div class="hero-inner">
+        <div>
+          <div class="hero-pill">Patient Records</div>
+          <h1 class="hero-title">Your upcoming <span>&amp; past bookings.</span></h1>
+        </div>
+        <div class="hero-metrics">
+          <div class="metric-glass"><b>{{ appointments.length }}</b><span>Total Bookings</span></div>
+          <div class="metric-glass"><b>{{ booked.length }}</b><span>Active</span></div>
+          <div class="metric-glass"><b>{{ cancelled.length }}</b><span>Cancelled</span></div>
+          <div class="metric-glass"><b>¥{{ activeFees }}</b><span>Active Fees</span></div>
+        </div>
       </div>
-      <button @click="loadAppointments" class="btn-light-pill">Refresh</button>
     </div>
 
-    <div class="kpi-row">
-      <div class="kpi-card"><span>Total Bookings</span><b>{{ appointments.length }}</b></div>
-      <div class="kpi-card"><span>Active</span><b>{{ booked.length }}</b></div>
-      <div class="kpi-card"><span>Cancelled</span><b>{{ cancelled.length }}</b></div>
-      <div class="kpi-card"><span>Active Fees</span><b>¥{{ activeFees }}</b></div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+      <button @click="loadAppointments" class="btn-light-pill">Refresh</button>
     </div>
 
     <p v-if="msg" class="info-banner">{{ msg }}</p>
@@ -94,15 +98,9 @@ onMounted(loadAppointments)
 </script>
 
 <style scoped>
-.pill-label { display:inline-block; padding:5px 12px; border-radius:999px; font-size:11px; font-weight:600; margin-bottom:8px; }
-.sec-title { margin:0; font-size:28px; letter-spacing:-0.03em; font-weight:600; }
 .btn-light-pill { padding:8px 16px; border-radius:999px; font-size:13px; font-weight:500; cursor:pointer; }
 .btn-cancel-pill { padding:8px 16px; border-radius:999px; border:none; background:#fef2f2; color:#dc2626; font-size:13px; font-weight:600; cursor:pointer; }
 .info-banner { padding:12px 16px; border-radius:14px; background:rgba(24,22,20,0.55); border:1px solid rgba(251,191,36,0.35); color:#fdba74; backdrop-filter:blur(16px); font-size:13px; font-weight:600; margin-bottom:16px; }
-.kpi-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(160px,1fr)); gap:12px; margin-bottom:18px; }
-.kpi-card { border-radius:18px; padding:16px 18px; background:rgba(24,22,20,0.46); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.22); color:#fff; }
-.kpi-card span { display:block; font-size:12px; color:rgba(255,255,255,0.72); margin-bottom:4px; }
-.kpi-card b { font-size:22px; font-weight:600; }
 .apt-list { display:grid; gap:14px; }
 .apt-card { border-radius:20px; padding:22px 24px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }
 .apt-no { font-size:12px; font-weight:700; padding:4px 10px; border-radius:999px; }

@@ -1,0 +1,127 @@
+/* Shared login layout. Used by the patient portal and the admin console. */
+.auth-bento {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 22px;
+  align-items: stretch;
+  margin-top: 12px;
+}
+@media (max-width: 820px) {
+  .auth-bento { grid-template-columns: 1fr; }
+}
+
+.auth-hero {
+  position: relative;
+  overflow: hidden;
+  padding: 44px 36px;
+  color: #fff;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  animation: fadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.parallax-soft, .parallax-main, .parallax-deep {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.auth-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.26);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+  font-size: 12px;
+  font-weight: 500;
+}
+.auth-hero-title {
+  font-size: 38px;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+  margin: 28px 0 14px;
+  text-shadow: 0 2px 18px rgba(0,0,0,0.30);
+}
+.auth-hero-title span { color: rgba(255,255,255,0.84); font-weight: 500; }
+.auth-hero-sub {
+  font-size: 14px;
+  line-height: 1.6;
+  color: rgba(255,255,255,0.92);
+  max-width: 400px;
+  margin: 0 0 28px;
+  text-shadow: 0 1px 10px rgba(0,0,0,0.2);
+}
+.auth-glass-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.auth-stat { padding: 16px; border-radius: 18px; }
+.auth-stat b { display: block; font-size: 20px; font-weight: 600; }
+.auth-stat span { font-size: 12px; color: rgba(255,255,255,0.82); }
+
+.auth-form-card {
+  padding: 40px 36px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  animation: fadeUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.auth-badge-dark {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.12);
+  border: 1px solid rgba(255,255,255,0.24);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 11px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.86);
+  margin-bottom: 12px;
+}
+.auth-form-title { margin: 0 0 22px; font-size: 24px; letter-spacing: -0.02em; font-weight: 600; }
+.auth-form { display: flex; flex-direction: column; gap: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.field input {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 14px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.field input:focus { border-color: rgba(255,255,255,0.50); box-shadow: 0 0 0 3px rgba(255,255,255,0.10); }
+.btn-ink {
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 999px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-ink:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+.btn-orange-full {
+  margin-top: 6px;
+  padding: 12px;
+  border-radius: 999px;
+  border: none;
+  background: #e86c2c;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-orange-full:hover { background: #d45d20; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(232,108,44,0.28); }
+.auth-msg { margin-top: 14px; font-size: 13px; padding: 10px 14px; border-radius: 12px; }
+.auth-msg.err { background: rgba(220,38,38,0.18); color: #fecaca; border: 1px solid rgba(248,113,113,0.35); }
+.auth-msg.ok { background: rgba(5,150,105,0.18); color: #a7f3d0; border: 1px solid rgba(52,211,153,0.35); }
+.auth-switch { margin-top: 18px; text-align: center; font-size: 13px; }
+.auth-switch a { color: rgba(255,255,255,0.75); text-decoration: none; font-weight: 500; transition: color 0.15s; }
+.auth-switch a:hover { color: #e86c2c; }
