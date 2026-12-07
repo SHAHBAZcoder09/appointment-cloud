@@ -18,7 +18,7 @@
       <button :class="['pharm-tab', { active: section === 'medicines' }]" @click="section = 'medicines'">Medicines</button>
       <button :class="['pharm-tab', { active: section === 'prescriptions' }]" @click="section = 'prescriptions'">Prescriptions</button>
       <button :class="['pharm-tab', { active: section === 'orders' }]" @click="section = 'orders'">Orders</button>
-      <button class="btn-outline pharm-refresh" @click="loadAll">Refresh</button>
+      <button class="btn-outline pharm-refresh" @click="loadAll(false)">Refresh</button>
     </div>
 
     <p v-if="message" class="auth-msg err">{{ message }}</p>
@@ -59,17 +59,20 @@
           <div>
             <div class="presc-head">
               <span class="mono-pill">#{{ p.id }}</span>
-              <span :class="['status-pill', p.status === 'ISSUED' ? 'ok' : 'off']">{{ p.status }}</span>
+              <span :class="['status-pill', prescriptionStatusClass(p.status)]">{{ p.status }}</span>
             </div>
             <div class="presc-title">{{ p.patientName }} · {{ p.doctorName }}</div>
             <div class="presc-items">
-              <span v-for="i in p.items" :key="i.id">{{ i.medicineName }} ×{{ i.quantity }}</span>
+              <span v-for="i in p.items" :key="i.id">
+                {{ i.medicineName }} ×{{ i.quantity }}<template v-if="formatDosage(i, lang)"> · {{ formatDosage(i, lang) }}</template>
+              </span>
             </div>
+            <div v-if="p.rejectReason" class="muted">Reason: {{ p.rejectReason }}</div>
           </div>
           <span class="muted">{{ p.createTime }}</span>
         </div>
       </div>
-      <div v-if="!prescriptions.length" class="empty-box">No prescriptions yet.</div>
+      <div v-if="!prescriptions.length" class="empty-box">No prescriptions waiting.</div>
     </div>
 
     <div v-else>
@@ -86,10 +89,9 @@
             </div>
           </div>
           <div class="order-actions">
-            <button v-if="o.status === 'PLACED'" class="btn-outline" @click="setStatus(o, 'PREPARING')">Prepare</button>
-            <button v-if="o.status === 'PREPARING'" class="btn-outline" @click="setStatus(o, 'READY')">Ready</button>
-            <button v-if="o.status === 'READY'" class="btn-orange" @click="setStatus(o, 'COMPLETED')">Complete</button>
-            <button v-if="o.status !== 'COMPLETED' && o.status !== 'CANCELLED'" class="btn-danger" @click="setStatus(o, 'CANCELLED')">Cancel</button>
+            <button v-if="o.status === 'RESERVED'" class="btn-outline" @click="setStatus(o, 'READY')">Mark ready</button>
+            <button v-if="o.status === 'READY'" class="btn-orange" @click="setStatus(o, 'DISPENSED')">Dispense</button>
+            <button v-if="o.status === 'RESERVED' || o.status === 'READY'" class="btn-danger" @click="setStatus(o, 'CANCELLED')">Cancel</button>
           </div>
         </div>
       </div>
@@ -100,6 +102,9 @@
 
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { lang } from '../i18n'
+import { useAutoRefresh } from '../../../shared/useAutoRefresh.js'
+import { formatDosage } from '../../../shared/dosage.js'
 
 const props = defineProps({
   token: { type: String, default: '' }
@@ -138,8 +143,8 @@ async function api(path, options = {}) {
   return data.data
 }
 
-async function loadAll() {
-  message.value = ''
+async function loadAll(silent = false) {
+  if (!silent) message.value = ''
   try {
     const [meds, pres, ords] = await Promise.all([
       api('/pharmacy/medicines'),
@@ -150,7 +155,7 @@ async function loadAll() {
     prescriptions.value = pres || []
     orders.value = ords || []
   } catch (e) {
-    message.value = e.message
+    if (!silent) message.value = e.message
   }
 }
 
@@ -185,27 +190,27 @@ async function setStatus(order, status) {
 }
 
 function statusClass(status) {
-  if (status === 'COMPLETED' || status === 'READY') return 'ok'
+  if (status === 'READY' || status === 'DISPENSED') return 'ok'
   if (status === 'CANCELLED') return 'off'
   return ''
 }
+
+function prescriptionStatusClass(status) {
+  if (status === 'REJECTED') return 'off'
+  if (status === 'DISPENSED') return 'ok'
+  return ''
+}
+
+useAutoRefresh(() => loadAll(true), {
+  interval: 15000,
+  enabled: () => !!props.token
+})
 
 onMounted(loadAll)
 </script>
 
 <style scoped>
 .pharm-tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 18px; }
-.pharm-tab {
-  padding: 9px 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.22);
-  background: rgba(10,9,8,0.18);
-  color: #fff;
-  cursor: pointer;
-  font-size: 13px;
-  backdrop-filter: blur(14px);
-}
-.pharm-tab.active { background: #fff; color: #18181b; border-color: #fff; }
 .pharm-refresh { margin-left: auto; }
 .med-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
 .med-card { display: flex; flex-direction: column; gap: 8px; }

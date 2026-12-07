@@ -20,8 +20,8 @@
             <span class="adm-user">{{ admin.name }} <span class="crown-glow" title="Admin"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fbbf24"><path d="M3 18h18v2H3v-2zm0-2l2-9 4.5 4L12 5l2.5 6L19 7l2 9H3z"/></svg></span></span>
             <button @click="logout" class="adm-logout">Logout</button>
           </template>
-          <button @click="toggleLang" class="adm-sub adm-lang">{{ lang === 'en' ? '中文' : 'EN' }}</button>
-          <a href="http://localhost:5175" class="adm-sub" style="text-decoration:none;color:#e4e4e7;">Switch to Doctor ↗</a>
+          <LangToggle :lang="lang" @toggle="toggleLang" />
+          <PortalSwitcher current="admin" :lang="lang" />
         </div>
       </div>
     </header>
@@ -34,10 +34,10 @@
             <div class="auth-badge parallax-soft" :style="softStyle">N4 Clinic Operations</div>
             <div class="parallax-main" :style="mainStyle">
               <h1 class="auth-hero-title">
-                <span v-for="(w,i) in words('Clinic Operations,')" :key="'h1a'+i" class="hover-word">{{ w }}</span><br />
-                <span><span v-for="(w,i) in words('centralized control.')" :key="'h1b'+i" class="hover-word">{{ w }}</span></span>
+                <span v-for="(w,i) in words('Bookings, schedules,')" :key="'h1a'+i" class="hover-word">{{ w }}</span><br />
+                <span><span v-for="(w,i) in words('pharmacy.')" :key="'h1b'+i" class="hover-word">{{ w }}</span></span>
               </h1>
-              <p class="auth-hero-sub">Manage all patient appointments, doctor quotas, and live Spring Cloud Alibaba governance rules from one dedicated admin console.</p>
+              <p class="auth-hero-sub">Manage appointments, doctor schedules, pharmacy stock and governance tests from one console.</p>
             </div>
             <div class="auth-glass-stats parallax-deep" :style="deepStyle">
               <div class="auth-stat"><b>{{ doctorCount }}</b><span>Doctors Available</span></div>
@@ -56,16 +56,11 @@
             </div>
             <div class="field">
               <label>Password</label>
-              <input v-model="password" type="password" placeholder="Password" required />
+              <PasswordField v-model="password" placeholder="Password" required />
             </div>
-            <button :disabled="loading" type="submit" class="btn-ink">{{ loading ? 'Verifying...' : 'Enter Console' }}</button>
+            <button :disabled="loading" type="submit" class="btn-orange btn-block">{{ loading ? 'Verifying...' : 'Enter Console' }}</button>
           </form>
           <p v-if="loginErr" class="auth-msg err">{{ loginErr }}</p>
-          <div class="auth-switch">
-            <a href="http://localhost:5173">Patient? Go to the patient portal</a>
-            <br />
-            <a href="http://localhost:5175">Doctor? Sign in at the doctor portal</a>
-          </div>
         </div>
       </div>
 
@@ -87,7 +82,7 @@
         </div>
 
         <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
-          <button @click="loadBookings" class="btn-outline">Refresh Feed</button>
+          <button @click="loadBookings" class="btn-outline">Refresh</button>
         </div>
 
         <div v-if="bookings.length" class="list-grid">
@@ -107,7 +102,7 @@
             <button v-if="b.status === 'BOOKED'" @click="cancelBooking(b.id)" class="btn-danger">Force Cancel</button>
           </div>
         </div>
-        <div v-else class="empty-box">No appointments in TiDB Cloud yet.</div>
+        <div v-else class="empty-box">No appointments yet.</div>
       </div>
 
       <div v-else-if="tab === 'doctors'">
@@ -184,6 +179,9 @@
 import { ref, reactive, computed, onMounted } from 'vue'
 import { lang, toggleLang, initI18n, words } from './i18n'
 import PharmacyAdminView from './components/PharmacyAdminView.vue'
+import PasswordField from '../../shared/PasswordField.vue'
+import LangToggle from '../../shared/LangToggle.vue'
+import PortalSwitcher from '../../shared/PortalSwitcher.vue'
 
 onMounted(() => { initI18n(); loadStats() })
 
@@ -249,8 +247,8 @@ async function login() {
       await Promise.all([loadBookings(), loadSchedules()])
     } else if (data.code === 200) {
       loginErr.value = patient?.role === 'DOCTOR'
-        ? 'Doctors sign in at the doctor portal (http://localhost:5175).'
-        : 'Clinic staff access only. Patients must use port 5173.'
+        ? 'Doctors sign in at the doctor portal.'
+        : 'This console is for clinic staff. Patients sign in at the patient portal.'
     } else {
       loginErr.value = data.message || 'Invalid credentials'
     }
@@ -322,6 +320,7 @@ async function testGateway() {
 
 <style src="../../shared/theme.css"></style>
 <style src="../../shared/auth.css"></style>
+<style src="../../shared/buttons.css"></style>
 
 <style>
 .adm-nav-wrap { padding: 18px 24px 0; width: min(92vw, 1520px); max-width: 1520px; margin: 0 auto; }
@@ -329,18 +328,7 @@ async function testGateway() {
 .adm-brand { display: flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 600; font-size: 14px; transition: opacity 0.15s; }
 .adm-brand:hover { opacity: 0.85; }
 .adm-links { display: flex; gap: 6px; }
-.adm-link { padding: 7px 14px; border-radius: 999px; border: none; background: transparent; color: rgba(255,255,255,0.72); font-size: 13px; cursor: pointer; transition: background 0.18s ease, color 0.18s ease, transform 0.14s ease; }
-.adm-link:hover { color: #fff; transform: translateY(-1px); }
-.adm-link:active { transform: scale(0.96); }
-.adm-link.active { background: rgba(255,255,255,0.18); color: #fff; }
 .adm-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
-.adm-logout { padding: 7px 16px; border-radius: 999px; border: none; background: #e86c2c; color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; transition: background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease; }
-.adm-logout:hover { background: #d45d20; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(232,108,44,0.3); }
-.adm-logout:active { transform: scale(0.96); }
-.adm-sub { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,0.12); font-size: 12px; transition: background 0.18s ease, transform 0.14s ease, color 0.18s ease; }
-.adm-sub:hover { background: rgba(255,255,255,0.2); transform: translateY(-1px); }
-.adm-sub:active { transform: scale(0.96); }
-.adm-lang { border: 0; cursor: pointer; font-family: inherit; color: #e4e4e7; }
 .adm-main { width: min(92vw, 1520px); max-width: 1520px; margin: 0 auto; padding: 28px 24px 60px; }
 .adm-main .hero-banner { animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both; }
 .adm-main .list-grid > .row-card, .adm-main .doc-grid > .doc-card { animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
@@ -350,14 +338,8 @@ async function testGateway() {
 .adm-main .doc-grid > .doc-card:nth-child(3n) { animation-delay: 80ms; }
 .adm-main .list-grid > .row-card:nth-child(2n) { animation-delay: 35ms; }
 .adm-main .list-grid > .row-card:nth-child(3n) { animation-delay: 70ms; }
-button { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease; }
-button:active:not(:disabled) { transform: scale(0.97); }
 
 .pill-light { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #e4e4e7; font-size: 11px; font-weight: 600; color: #71717a; }
-
-.btn-outline { padding: 8px 16px; border-radius: 999px; border: 1px solid #e4e4e7; background: #fff; cursor: pointer; font-weight: 500; }
-.btn-orange { padding: 10px 16px; border-radius: 999px; border: none; background: #e86c2c; color: #fff; font-weight: 600; cursor: pointer; }
-.btn-danger { padding: 8px 14px; border-radius: 999px; border: none; background: #fef2f2; color: #dc2626; font-weight: 600; cursor: pointer; }
 
 .list-grid { display: grid; gap: 12px; }
 .row-card { border-radius: 18px; padding: 18px 22px; background: #faf9f7; border: 1px solid #eceae4; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
@@ -375,8 +357,16 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .fill { height: 100%; background: linear-gradient(90deg,#8f7a6d,#e86c2c); }
 
 .gov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px,1fr)); gap: 12px; margin-bottom: 18px; }
-.gov-card { text-align: left; padding: 18px; border-radius: 16px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #fff; cursor: pointer; backdrop-filter: blur(10px); }
+.gov-card { text-align: left; padding: 18px; border-radius: 16px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.22); color: #fff; cursor: pointer; backdrop-filter: blur(10px); transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease; }
+.gov-card:hover { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.38); transform: translateY(-2px); box-shadow: 0 14px 30px rgba(0,0,0,0.28); }
+.gov-card:active { transform: scale(0.98); }
 .gov-card b { display: block; font-size: 15px; margin-bottom: 4px; }
 .gov-card span { font-size: 12px; opacity: 0.82; }
 .console { margin: 0; padding: 16px; border-radius: 14px; min-height: 150px; background: rgba(15,15,18,0.78); color: #fdba74; font-size: 13px; white-space: pre-wrap; }
+
+@media (max-width: 1180px) {
+  .adm-nav { gap: 8px; padding: 10px 14px; }
+  .adm-links { gap: 4px; }
+  .adm-right { gap: 8px; }
+}
 </style>

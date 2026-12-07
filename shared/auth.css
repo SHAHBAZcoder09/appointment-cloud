@@ -97,31 +97,6 @@
   transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 .field input:focus { border-color: rgba(255,255,255,0.50); box-shadow: 0 0 0 3px rgba(255,255,255,0.10); }
-.btn-ink {
-  margin-top: 6px;
-  padding: 12px;
-  border-radius: 999px;
-  border: none;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
-}
-.btn-ink:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
-.btn-ink:active:not(:disabled), .btn-orange-full:active:not(:disabled) { transform: scale(0.97); }
-.btn-orange-full {
-  margin-top: 6px;
-  padding: 12px;
-  border-radius: 999px;
-  border: none;
-  background: #e86c2c;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
-}
-.btn-orange-full:hover { background: #d45d20; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(232,108,44,0.28); }
 .auth-msg { margin-top: 14px; font-size: 13px; padding: 10px 14px; border-radius: 12px; }
 .auth-msg.err { background: rgba(220,38,38,0.18); color: #fecaca; border: 1px solid rgba(248,113,113,0.35); }
 .auth-msg.ok { background: rgba(5,150,105,0.18); color: #a7f3d0; border: 1px solid rgba(52,211,153,0.35); }

@@ -9,8 +9,10 @@ button:disabled { opacity: 0.65; cursor: not-allowed; }
 .n4-horizon-fade { position: fixed; left: 0; right: 0; bottom: 0; height: 42vh; pointer-events: none; z-index: 1; background: linear-gradient(to top, rgba(220,104,36,0.48) 0%, rgba(215,120,58,0.22) 38%, rgba(165,148,136,0.06) 70%, transparent 100%); animation: horizonBreathe 6.5s ease-in-out infinite; }
 
 .n4-nav-wrap, .adm-nav-wrap, .n4-main, .adm-main { position: relative; z-index: 2; }
+.n4-nav-wrap, .adm-nav-wrap { z-index: 20; }
 
 .n4-nav, .adm-nav {
+  min-height: 54px;
   background:
     linear-gradient(145deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.05) 55%, rgba(255,255,255,0.02) 100%),
     rgba(10,9,8,0.45) !important;
@@ -107,15 +109,13 @@ button:disabled { opacity: 0.65; cursor: not-allowed; }
 .quota-box, .slip-rows { background: rgba(255,255,255,0.08) !important; border: 1px solid rgba(255,255,255,0.16) !important; }
 .auth-form-title, .doc-name, .fee-tag, .apt-doc, .sec-title, .quota-labels b, .field label, .form-stack label, .login-card h2, .slip-rows b { color: #ffffff !important; }
 .doc-meta, .apt-meta, .quota-labels, .auth-switch a, .slip-rows span, .sec-title span { color: rgba(255,255,255,0.74) !important; }
-.auth-badge-dark, .dept-tag, .apt-no, .pill-label, .pill-light, .mono-pill, .btn-light-pill, .dept-pill, .btn-outline {
+.auth-badge-dark, .dept-tag, .apt-no, .pill-label, .pill-light, .mono-pill {
   background: rgba(10,9,8,0.18) !important;
   border: 1px solid rgba(255,255,255,0.28) !important;
   color: #ffffff !important;
   backdrop-filter: blur(16px) saturate(165%);
   -webkit-backdrop-filter: blur(16px) saturate(165%);
 }
-.dept-pill.active, .btn-ink, .book-btn:not(.disabled), .btn-ink-full, .btn-dark-pill { background: #ffffff !important; color: #18181b !important; }
-.btn-ink:hover, .book-btn:not(.disabled):hover { background: #e86c2c !important; color: #ffffff !important; }
 input, .search-input, .ai-input {
   background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04)), rgba(10,9,8,0.24) !important;
   border: 1px solid rgba(255,255,255,0.28) !important;

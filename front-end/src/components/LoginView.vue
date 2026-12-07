@@ -5,21 +5,21 @@
         <div class="auth-badge parallax-soft" :style="softStyle">N4 Clinic Appointment System</div>
         <div class="parallax-main" :style="mainStyle">
           <h1 class="auth-hero-title">
-            <span v-for="(w,i) in words('Personalized care,')" :key="'lt1'+i" class="hover-word">{{ w }}</span><br />
-            <span><span v-for="(w,i) in words('without the wait.')" :key="'lt2'+i" class="hover-word">{{ w }}</span></span>
+            <span v-for="(w,i) in words('Find a doctor.')" :key="'lt1'+i" class="hover-word">{{ w }}</span><br />
+            <span><span v-for="(w,i) in words('Book a time.')" :key="'lt2'+i" class="hover-word">{{ w }}</span></span>
           </h1>
           <p class="auth-hero-sub">
-            Book board-certified specialists in seconds. Powered by microservices, live slot validation, and instant confirmation.
+            Search by department, pick an open slot, and get a printable confirmation.
           </p>
         </div>
         <div class="auth-glass-stats parallax-deep" :style="deepStyle">
           <div class="auth-stat">
-            <b>99.9%</b>
-            <span>Gateway Uptime</span>
+            <b>10</b>
+            <span>Doctors Available</span>
           </div>
           <div class="auth-stat">
-            <b>5 Services</b>
-            <span>Nacos Orchestrated</span>
+            <b>TiDB</b>
+            <span>Cloud Database</span>
           </div>
         </div>
       </div>
@@ -36,9 +36,9 @@
         </div>
         <div class="field">
           <label>Password</label>
-          <input v-model="password" type="password" placeholder="Enter your password" required />
+          <PasswordField v-model="password" placeholder="Enter your password" required />
         </div>
-        <button :disabled="loading" type="submit" class="btn-ink">
+        <button :disabled="loading" type="submit" class="btn-orange btn-block">
           {{ loading ? 'Signing in...' : 'Sign In' }}
         </button>
       </form>
@@ -54,7 +54,7 @@
         </div>
         <div class="field">
           <label>Password</label>
-          <input v-model="reg.password" type="password" placeholder="Create a password" required />
+          <PasswordField v-model="reg.password" placeholder="Create a password" required />
           <div class="pw-meter">
             <div class="pw-bars">
               <span v-for="n in 5" :key="n" :class="{ on: passwordScore >= n, strong: passwordStrong }"></span>
@@ -76,7 +76,7 @@
             <input v-model.number="reg.age" type="number" min="1" max="120" required />
           </div>
         </div>
-        <button :disabled="loading || !passwordStrong" type="submit" class="btn-orange-full">
+        <button :disabled="loading || !passwordStrong" type="submit" class="btn-orange btn-block">
           {{ loading ? 'Creating account...' : 'Create Account' }}
         </button>
       </form>
@@ -84,7 +84,7 @@
       <p v-if="msg" :class="['auth-msg', isError ? 'err' : 'ok']">{{ msg }}</p>
       <div class="auth-switch">
         <a href="#" @click.prevent="isRegister = !isRegister; msg = ''">
-          {{ isRegister ? 'Already have an account? Sign in' : 'New patient? Start your profile' }}
+          {{ isRegister ? 'Already have an account? Sign in' : 'New patient? Create an account' }}
         </a>
       </div>
     </div>
@@ -94,6 +94,7 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
 import { words } from '../i18n'
+import PasswordField from '../../../shared/PasswordField.vue'
 
 const emit = defineEmits(['logged-in'])
 const isRegister = ref(false)
@@ -179,7 +180,7 @@ async function register() {
     })
     const data = await res.json()
     if (data.code === 200) {
-      msg.value = 'Account created! You can now sign in.'; isError.value = false
+      msg.value = 'Account created. Sign in to continue.'; isError.value = false
       username.value = reg.username; isRegister.value = false
     } else {
       msg.value = data.message || 'Registration failed'; isError.value = true

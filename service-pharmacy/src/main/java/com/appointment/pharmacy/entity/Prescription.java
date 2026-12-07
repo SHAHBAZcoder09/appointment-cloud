@@ -20,6 +20,7 @@ public class Prescription implements Serializable {
     private String patientName;
     private String doctorName;
     private String status;
+    private String rejectReason;
     private LocalDateTime createTime;
 
     @TableField(exist = false)

@@ -23,6 +23,13 @@ public class RoleInterceptor implements HandlerInterceptor {
         if (method.hasMethodAnnotation(DoctorOnly.class) && !"DOCTOR".equalsIgnoreCase(role)) {
             return deny(response, "Doctor role required");
         }
+        if (method.hasMethodAnnotation(PharmacistOnly.class) && !"PHARMACIST".equalsIgnoreCase(role)) {
+            return deny(response, "Pharmacist role required");
+        }
+        if (method.hasMethodAnnotation(PharmacyStaff.class)
+                && !"ADMIN".equalsIgnoreCase(role) && !"PHARMACIST".equalsIgnoreCase(role)) {
+            return deny(response, "Pharmacy staff role required");
+        }
         return true;
     }
 

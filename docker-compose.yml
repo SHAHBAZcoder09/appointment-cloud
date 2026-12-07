@@ -215,5 +215,16 @@ services:
       - "5175:5175"
     restart: on-failure
 
+  pharmacist:
+    image: node:20-alpine
+    container_name: appointment-pharmacist
+    working_dir: /workspace/pharmacist-portal
+    volumes:
+      - .:/workspace
+    command: sh -c "if [ ! -d node_modules ]; then if [ -f /workspace/offline/pharmacist-node-modules.tgz ]; then tar -xzf /workspace/offline/pharmacist-node-modules.tgz; else npm install; fi; fi; npm run dev -- --host 0.0.0.0 --port 5176"
+    ports:
+      - "5176:5176"
+    restart: on-failure
+
 volumes:
   maven-cache:

@@ -31,20 +31,18 @@ const dict = {
   'Create Account': '创建账号',
   'Creating account...': '正在创建账号...',
   'Already have an account? Sign in': '已有账号？立即登录',
-  'New patient? Start your profile': '新患者？立即注册',
-  'Personalized care,': '个性化诊疗，',
-  'without the wait.': '无需等待。',
-  'Book board-certified specialists in seconds. Powered by microservices, live slot validation, and instant confirmation.':
-    '几秒钟内即可预约认证专家。由微服务架构、实时号源校验与即时确认提供支持。',
-  'Gateway Uptime': '网关在线率',
-  '3 Services': '3 大核心服务',
-  'Nacos Orchestrated': 'Nacos 服务编排',
+  'New patient? Create an account': '新患者？创建账号',
+  'Account created. Sign in to continue.': '账号已创建。请登录继续。',
+  'Find a doctor.': '找医生。',
+  'Book a time.': '预约时间。',
+  'Search by department, pick an open slot, and get a printable confirmation.':
+    '按科室搜索，选择可用号源，并获取可打印凭证。',
+  'Cloud Database': '云数据库',
 
-  'Board-Certified': '认证',
-  'Clinic Specialists.': '专科医生。',
+  'Clinic': '诊所',
+  'Specialists.': '专科医生。',
   'Doctors Available': '可预约医生',
   'Open Slots Today': '今日剩余号源',
-  'Clinic booking is OPEN!': '诊所预约已开放！',
   'Clinic booking is open.': '诊所预约已开放。',
   'Clinic booking is PAUSED': '诊所预约已暂停',
   'Ask AI': '咨询 AI',
@@ -53,9 +51,8 @@ const dict = {
   'Online': '在线',
   'Clear': '清空',
   'Describe your symptoms...': '请描述您的症状...',
-  'Hi, I am DeepSeek. Tell me your symptoms and I will suggest the right department.':
-    '您好，我是 DeepSeek。请描述您的症状，我会为您推荐合适的科室。',
-  'The assistant could not answer. Please try again.': '助手暂时无法回答，请重试。',
+  'Describe your symptoms and I will suggest a department.': '描述您的症状，我会建议就诊科室。',
+  'The assistant could not answer. Try again in a moment.': '助手暂时无法回答，请稍后再试。',
   'Sentinel Fallback': 'Sentinel 降级',
   'All': '全部',
   'Refresh': '刷新',
@@ -89,11 +86,20 @@ const dict = {
   'BOOKED': '已预约',
   'CANCELLED': '已取消',
   'COMPLETED': '已完成',
+  'RECEIVED': '已接收',
+  'APPROVED': '已通过',
+  'REJECTED': '已拒绝',
+  'ORDERED': '已下单',
+  'DISPENSED': '已发药',
+  'RESERVED': '已预留',
+  'READY': '已备好',
+  'Awaiting pharmacist review': '等待药剂师审核',
+  'Dispensed': '已发药',
   'EXPIRED': '已过期',
   'View Slip': '查看凭证',
   'Cancel': '取消预约',
-  'No appointments yet. Visit Specialists to book your first visit.':
-    '暂无预约。前往“专家列表”预约您的首次就诊。',
+  'No appointments yet. Choose a specialist to book your first visit.':
+    '暂无预约。选择专科医生预约首次就诊。',
   'N4 CLINIC MEDICAL CENTER': 'N4 诊所医疗中心',
   'OUTPATIENT REGISTRATION RECEIPT': '门诊挂号凭证',
   'NO:': '预约号：',
@@ -104,7 +110,7 @@ const dict = {
   'VISIT DATE': '就诊日期',
   'TIME': '时间',
   'TOTAL FEE': '总费用',
-  '*** PLEASE ARRIVE 10 MINS EARLY ***': '*** 请提前 10 分钟到达 ***',
+  'Please arrive 10 minutes early.': '请提前 10 分钟到达。',
   'Print Receipt': '打印凭证',
   'Appointment cancelled and quota released.': '预约已取消，号源已释放。',
 
@@ -168,7 +174,8 @@ const patterns = [
   [/^Failed to load: (.+)$/, '加载失败：$1'],
   [/^Error: (.+)$/, '错误：$1'],
   [/^Added (.+)!$/, '已添加 $1！'],
-  [/^Confirmed! Appointment No: (.+)$/, '预约成功！预约号：$1']
+  [/^Confirmed! Appointment No: (.+)$/, '预约成功！预约号：$1'],
+  [/^Rejected: (.+)$/, '已拒绝：$1']
 ]
 
 const messages = {

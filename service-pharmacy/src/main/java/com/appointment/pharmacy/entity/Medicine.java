@@ -18,6 +18,7 @@ public class Medicine implements Serializable {
     private String unit;
     private BigDecimal price;
     private Integer stock;
+    private Integer reservedStock;
     private Boolean prescriptionRequired;
     private Boolean active;
 }

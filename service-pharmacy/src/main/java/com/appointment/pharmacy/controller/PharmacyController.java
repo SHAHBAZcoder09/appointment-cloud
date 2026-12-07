@@ -9,6 +9,8 @@ import com.appointment.pharmacy.entity.PharmacyOrder;
 import com.appointment.pharmacy.entity.Prescription;
 import com.appointment.pharmacy.security.AdminOnly;
 import com.appointment.pharmacy.security.DoctorOnly;
+import com.appointment.pharmacy.security.PharmacistOnly;
+import com.appointment.pharmacy.security.PharmacyStaff;
 import com.appointment.pharmacy.service.IPharmacyService;
 import jakarta.annotation.Resource;
 import org.springframework.web.bind.annotation.*;
@@ -53,6 +55,17 @@ public class PharmacyController {
     }
 
     @DoctorOnly
+    @PutMapping("/prescription/{id}")
+    public Result<Prescription> resubmitPrescription(@PathVariable Integer id,
+                                                     @RequestBody PrescriptionRequest request,
+                                                     @RequestHeader(value = "X-Display-Name", required = false) String displayName) {
+        if (displayName == null || request == null || !displayName.equals(request.getDoctorName())) {
+            return Result.fail(403, "You can only edit your own prescriptions");
+        }
+        return Result.ok(pharmacyService.resubmitPrescription(id, request));
+    }
+
+    @DoctorOnly
     @GetMapping("/prescriptions/doctor/{doctorName}")
     public Result<List<Prescription>> doctorPrescriptions(@PathVariable String doctorName,
                                                          @RequestHeader(value = "X-Display-Name", required = false) String displayName) {
@@ -62,7 +75,15 @@ public class PharmacyController {
         return Result.ok(pharmacyService.listPrescriptionsByDoctor(doctorName));
     }
 
-    @AdminOnly
+    @PharmacistOnly
+    @PostMapping("/prescription/{id}/review")
+    public Result<Prescription> reviewPrescription(@PathVariable Integer id,
+                                                   @RequestParam String decision,
+                                                   @RequestParam(required = false) String reason) {
+        return Result.ok(pharmacyService.reviewPrescription(id, decision, reason));
+    }
+
+    @PharmacyStaff
     @GetMapping("/prescriptions/all")
     public Result<List<Prescription>> allPrescriptions() {
         return Result.ok(pharmacyService.listAllPrescriptions());
@@ -88,13 +109,13 @@ public class PharmacyController {
         return Result.ok(pharmacyService.listOrders(patientId));
     }
 
-    @AdminOnly
+    @PharmacyStaff
     @GetMapping("/orders")
     public Result<List<PharmacyOrder>> allOrders() {
         return Result.ok(pharmacyService.listAllOrders());
     }
 
-    @AdminOnly
+    @PharmacyStaff
     @PostMapping("/order/{id}/status")
     public Result<PharmacyOrder> updateStatus(@PathVariable Integer id,
                                              @RequestParam("value") String value) {

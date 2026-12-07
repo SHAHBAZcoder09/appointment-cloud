@@ -15,23 +15,29 @@
 
     <p v-if="message" class="pharm-msg">{{ message }}</p>
 
-    <h2 class="pharm-section">My prescriptions</h2>
+    <div class="pharm-toolbar">
+      <h2 class="pharm-section">My prescriptions</h2>
+      <button class="btn-outline" type="button" @click="loadAll(false)">Refresh</button>
+    </div>
     <div v-if="prescriptions.length" class="pharm-list">
       <div v-for="p in prescriptions" :key="p.id" class="doc-card pharm-card">
         <div>
           <div class="pharm-head">
             <span class="pharm-no">#{{ p.id }}</span>
-            <span :class="['pharm-status', p.saving || p.status === 'ISSUED' ? 'issued' : 'ordered']">{{ p.saving ? 'SAVING…' : p.status }}</span>
+            <span :class="['pharm-status', prescriptionStatusClass(p.status)]">{{ p.saving ? 'SAVING…' : p.status }}</span>
           </div>
           <div class="pharm-title">{{ p.doctorName || 'Clinic doctor' }}</div>
           <div class="pharm-items">
             <span v-for="i in p.items" :key="i.id">
-              {{ i.medicineName }} ×{{ i.quantity }}<template v-if="i.dosage"> · {{ i.dosage }}</template>
+              {{ i.medicineName }} ×{{ i.quantity }}<template v-if="formatDosage(i, lang)"> · {{ formatDosage(i, lang) }}</template>
             </span>
           </div>
         </div>
-        <button v-if="p.status === 'ISSUED'" class="pharm-btn" :disabled="orderingId === p.id" @click="order(p)">{{ orderingId === p.id ? 'Ordering…' : 'Order for pickup' }}</button>
-        <span v-else class="pharm-note">Order placed — pay at the counter</span>
+        <button v-if="p.status === 'APPROVED'" class="btn-orange" :disabled="orderingId === p.id" @click="order(p)">{{ orderingId === p.id ? 'Ordering…' : 'Order for pickup' }}</button>
+        <span v-else-if="p.status === 'RECEIVED'" class="pharm-note">Awaiting pharmacist review</span>
+        <span v-else-if="p.status === 'REJECTED'" class="pharm-note">Rejected: {{ p.rejectReason || 'see pharmacy' }}</span>
+        <span v-else-if="p.status === 'ORDERED'" class="pharm-note">Order placed - pay at the counter</span>
+        <span v-else class="pharm-note">Dispensed</span>
       </div>
     </div>
     <div v-else class="empty-card">No prescriptions yet. Your doctor will add one after your visit.</div>
@@ -42,7 +48,7 @@
         <div>
           <div class="pharm-head">
             <span class="pharm-no">{{ o.orderNo }}</span>
-            <span :class="['pharm-status', o.status === 'CANCELLED' ? 'cancelled' : 'ordered']">{{ o.saving ? 'SAVING…' : o.status }}</span>
+            <span :class="['pharm-status', orderStatusClass(o.status)]">{{ o.saving ? 'SAVING…' : o.status }}</span>
           </div>
           <div class="pharm-title">
             <template v-if="o.saving">Saving order…</template>
@@ -61,6 +67,9 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { lang } from '../i18n'
+import { useAutoRefresh } from '../../../shared/useAutoRefresh.js'
+import { formatDosage } from '../../../shared/dosage.js'
 
 const props = defineProps({
   patient: { type: Object, default: null },
@@ -88,9 +97,9 @@ async function api(path, options = {}) {
   return data.data
 }
 
-async function loadAll() {
+async function loadAll(silent = false) {
   if (!props.patient) return
-  message.value = ''
+  if (!silent) message.value = ''
   try {
     const [pres, ords] = await Promise.all([
       api(`/pharmacy/prescriptions/${props.patient.id}`),
@@ -99,7 +108,7 @@ async function loadAll() {
     prescriptions.value = pres || []
     orders.value = ords || []
   } catch (e) {
-    message.value = e.message
+    if (!silent) message.value = e.message
   }
 }
 
@@ -110,7 +119,7 @@ async function order(prescription) {
   const optimistic = {
     id: tempId,
     saving: true,
-    status: 'PLACED',
+    status: 'RESERVED',
     totalAmount: null,
     pickupType: 'PICKUP',
     createTime: '',
@@ -136,6 +145,24 @@ async function order(prescription) {
   }
 }
 
+function prescriptionStatusClass(status) {
+  if (status === 'REJECTED') return 'cancelled'
+  if (status === 'RECEIVED') return 'issued'
+  if (status === 'ORDERED' || status === 'DISPENSED') return 'ordered'
+  return 'issued'
+}
+
+function orderStatusClass(status) {
+  if (status === 'CANCELLED') return 'cancelled'
+  if (status === 'READY' || status === 'DISPENSED') return 'ordered'
+  return 'issued'
+}
+
+useAutoRefresh(() => loadAll(true), {
+  interval: 15000,
+  enabled: () => !!props.patient && !orderingId.value
+})
+
 onMounted(loadAll)
 </script>
 
@@ -151,6 +178,8 @@ onMounted(loadAll)
   margin-bottom: 18px;
 }
 .pharm-section { font-size: 22px; letter-spacing: -0.02em; margin: 0 0 14px; }
+.pharm-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.pharm-toolbar .pharm-section { margin: 0; }
 .pharm-list { display: grid; gap: 14px; }
 .pharm-card { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; }
 .pharm-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
@@ -175,16 +204,5 @@ onMounted(loadAll)
   background: rgba(255,255,255,0.10);
   border: 1px solid rgba(255,255,255,0.16);
 }
-.pharm-btn {
-  padding: 10px 18px;
-  border-radius: 999px;
-  border: none;
-  background: #e86c2c;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.pharm-btn:hover { background: #d45d20; transform: translateY(-1px); }
 .pharm-note { font-size: 12px; color: rgba(255,255,255,0.65); }
 </style>

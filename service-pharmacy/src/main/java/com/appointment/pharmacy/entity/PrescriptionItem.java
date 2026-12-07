@@ -18,6 +18,10 @@ public class PrescriptionItem implements Serializable {
     private Integer medicineId;
     private String dosage;
     private Integer quantity;
+    private BigDecimal doseAmount;
+    private String doseUnit;
+    private Integer timesPerDay;
+    private Integer durationDays;
 
     @TableField(exist = false)
     private String medicineName;

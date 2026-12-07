@@ -16,7 +16,7 @@
     </div>
 
     <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
-      <button @click="loadAppointments" class="btn-light-pill">Refresh</button>
+      <button @click="loadAppointments" class="btn-outline">Refresh</button>
     </div>
 
     <p v-if="msg" class="info-banner">{{ msg }}</p>
@@ -33,12 +33,12 @@
           <div class="apt-meta">{{ a.schedule?.scheduleDate }} ({{ a.schedule?.timeSlot }}) · Fee: ¥{{ a.schedule?.fee }}</div>
         </div>
         <div style="display:flex;gap:8px;">
-          <button @click="receipt = a" class="btn-light-pill">View Slip</button>
-          <button v-if="a.status === 'BOOKED'" @click="cancel(a.id)" class="btn-cancel-pill">Cancel</button>
+          <button @click="receipt = a" class="btn-outline">View Slip</button>
+          <button v-if="a.status === 'BOOKED'" @click="cancel(a.id)" class="btn-danger">Cancel</button>
         </div>
       </div>
     </div>
-    <div v-else-if="!loading" class="empty-card">No appointments yet. Visit Specialists to book your first visit.</div>
+    <div v-else-if="!loading" class="empty-card">No appointments yet. Choose a specialist to book your first visit.</div>
 
     <div v-if="receipt" class="modal-backdrop" @click.self="receipt = null">
       <div class="paper-receipt">
@@ -62,11 +62,11 @@
           <span>TOTAL FEE</span>
           <span>¥{{ receipt.schedule?.fee }}</span>
         </div>
-        <div style="text-align:center;font-size:10px;color:#71717a;margin-bottom:14px;">*** PLEASE ARRIVE 10 MINS EARLY ***</div>
+        <div style="text-align:center;font-size:10px;color:#71717a;margin-bottom:14px;">Please arrive 10 minutes early.</div>
 
         <div style="display:flex;gap:8px;">
-          <button @click="printSlip" style="flex:1;padding:9px;background:#e86c2c;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Print Receipt</button>
-          <button @click="receipt = null" style="flex:1;padding:9px;background:#18181b;color:#fff;border:none;border-radius:6px;font-weight:700;cursor:pointer;">Close</button>
+          <button @click="printSlip" class="btn-orange" style="flex:1;">Print Receipt</button>
+          <button @click="receipt = null" class="btn-outline" style="flex:1;">Close</button>
         </div>
       </div>
     </div>
@@ -98,8 +98,6 @@ onMounted(loadAppointments)
 </script>
 
 <style scoped>
-.btn-light-pill { padding:8px 16px; border-radius:999px; font-size:13px; font-weight:500; cursor:pointer; }
-.btn-cancel-pill { padding:8px 16px; border-radius:999px; border:none; background:#fef2f2; color:#dc2626; font-size:13px; font-weight:600; cursor:pointer; }
 .info-banner { padding:12px 16px; border-radius:14px; background:rgba(24,22,20,0.55); border:1px solid rgba(251,191,36,0.35); color:#fdba74; backdrop-filter:blur(16px); font-size:13px; font-weight:600; margin-bottom:16px; }
 .apt-list { display:grid; gap:14px; }
 .apt-card { border-radius:20px; padding:22px 24px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px; }

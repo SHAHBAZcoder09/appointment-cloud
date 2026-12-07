@@ -1,6 +1,6 @@
 # N4 Clinic
 
-N4 Clinic is a cloud-based appointment system built with Spring Cloud Alibaba and Vue 3. Three portals serve patients, clinic staff and doctors, with a shared pharmacy workflow for prescriptions and pickup orders. TiDB Cloud stores the data, Nacos handles service discovery and live configuration, Redis caches read paths, and Sentinel protects booking and pharmacy writes.
+N4 Clinic is a cloud-based appointment system built with Spring Cloud Alibaba and Vue 3. Four portals serve patients, clinic staff, doctors and pharmacists, with a shared pharmacy workflow for prescriptions and pickup orders. TiDB Cloud stores the data, Nacos handles service discovery and live configuration, Redis caches read paths, and Sentinel protects booking and pharmacy writes.
 
 ## Portals
 
@@ -9,6 +9,7 @@ N4 Clinic is a cloud-based appointment system built with Spring Cloud Alibaba an
 | Patient | `http://localhost:5173` | Registration, doctor schedules, bookings, receipts, prescriptions and pickup orders |
 | Admin | `http://localhost:5174` | All bookings, specialist schedules, pharmacy inventory and governance tests |
 | Doctor | `http://localhost:5175` | A doctor's own appointments, visit completion and prescriptions |
+| Pharmacist | `http://localhost:5176` | Prescription review, rejection, order preparation and dispensing |
 | API Gateway | `http://localhost:7000` | Single entry point for every portal request |
 
 ## Services
@@ -23,6 +24,7 @@ N4 Clinic is a cloud-based appointment system built with Spring Cloud Alibaba an
 | `front-end` | 5173 | Patient portal |
 | `admin-portal` | 5174 | Admin console |
 | `doctor-portal` | 5175 | Doctor console |
+| `pharmacist-portal` | 5176 | Pharmacist review and dispensing console |
 
 ## How it works
 
@@ -38,7 +40,7 @@ A doctor sees only appointments whose schedule belongs to that doctor. Completin
 
 ### Pharmacy pickup
 
-A prescription starts as `ISSUED`. Ordering it creates a `PLACED` pickup order, deducts medicine stock and changes the prescription to `ORDERED`. The order then moves through `PREPARING`, `READY` and `COMPLETED`; cancelling restores stock and returns the prescription to `ISSUED`.
+A prescription starts as `RECEIVED`. A pharmacist reviews it and sets `APPROVED` or `REJECTED`. Ordering an approved prescription reserves stock and creates a `RESERVED` pickup order. The pharmacist marks it `READY`, then `DISPENSED`; stock is deducted only at dispensing. Cancelling before dispensing releases the reservation. A rejected prescription cannot be ordered.
 
 ## Technology
 
@@ -83,13 +85,14 @@ Passwords use PBKDF2-HMAC-SHA256 with 120,000 iterations and a random 16-byte sa
 | Admin | `Denji` | `Denji#1769` |
 | Doctor | `dr.malik` | `Dr.malik#1769` |
 | Doctor | `dr.ayesha` | `Dr.ayesha#1769` |
+| Pharmacist | `pharmacist` | `Pharmacist#1769` |
 | Patient | `sara` | `Sara#1769` |
 | Patient | `ahmed` | `Ahmed#1769` |
 
-The demo has 10 doctors and 8 patients. Other accounts follow the same pattern: capitalize the name and add `#1769`, for example `dr.nasir` / `Dr.nasir#1769`.
+The demo has 10 doctors, 8 patients and one pharmacist. Other accounts follow the same pattern: capitalize the name and add `#1769`, for example `dr.nasir` / `Dr.nasir#1769`.
 
 ## Architecture notes
 
-The project is packaged as one Docker Compose environment: a one-shot Maven build, Nacos, Redis, Sentinel, five Spring services and three Vite portals. The build uses the local Maven cache, and the portals use their bundled `node_modules` when present.
+The project is packaged as one Docker Compose environment: a one-shot Maven build, Nacos, Redis, Sentinel, five Spring services and four Vite portals. The build uses the local Maven cache, and the portals use their bundled `node_modules` when present.
 
 TiDB is hosted in Singapore, so database round trips are slower than local reads. The services keep warm connections, cache list data in Redis and use optimistic UI updates for prescriptions and orders. Those choices keep the portals responsive while the remote transaction finishes.

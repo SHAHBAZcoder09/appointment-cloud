@@ -34,7 +34,7 @@
                 <circle cx="25" cy="13" r="1.4" fill="#fff" opacity=".75"/>
               </svg>
             </span>
-            <p>Hi, I am DeepSeek. Tell me your symptoms and I will suggest the right department.</p>
+            <p>Describe your symptoms and I will suggest a department.</p>
           </div>
 
           <div v-for="(m, i) in messages" :key="i" :class="['bubble', m.role, { error: m.error }]">
@@ -56,8 +56,8 @@
           <ellipse cx="27" cy="37" rx="17" ry="11" fill="#fff"/>
           <path d="M42 30l12-7v15l-12-7z" fill="#fff"/>
           <path d="M26 27c1-5 4-8 8-8-2 3-2 6-1 8z" fill="#fff"/>
-          <circle cx="18" cy="35" r="2.4" fill="#3b5bff"/>
-          <path d="M12 42c5 3 10 4 15 4" stroke="#3b5bff" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="18" cy="35" r="2.4" fill="#18181b"/>
+          <path d="M12 42c5 3 10 4 15 4" stroke="#18181b" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>
           <circle cx="20" cy="18" r="2" fill="#fff" opacity=".9"/>
           <circle cx="25" cy="13" r="1.4" fill="#fff" opacity=".75"/>
         </svg>
@@ -149,7 +149,7 @@ async function sendMessage() {
     } else {
       messages.value.push({
         role: 'ai',
-        text: data.message || 'The assistant could not answer. Please try again.',
+        text: data.message || 'The assistant could not answer. Try again in a moment.',
         error: true
       })
     }
@@ -183,8 +183,8 @@ onMounted(scrollToEnd)
   height: 64px;
   border-radius: 50%;
   border: 1px solid rgba(255,255,255,0.42);
-  background: linear-gradient(145deg, #5b7cff, #2f49d6);
-  box-shadow: 0 16px 38px rgba(47,73,214,0.45), inset 0 1px 0 rgba(255,255,255,0.40);
+  background: linear-gradient(145deg, #f08a4b, #d45d20);
+  box-shadow: 0 16px 38px rgba(212, 93, 32, 0.45), inset 0 1px 0 rgba(255,255,255,0.40);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -193,7 +193,7 @@ onMounted(scrollToEnd)
 }
 .chat-fab:hover {
   transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 22px 46px rgba(47,73,214,0.55), inset 0 1px 0 rgba(255,255,255,0.50);
+  box-shadow: 0 22px 46px rgba(212, 93, 32, 0.55), inset 0 1px 0 rgba(255,255,255,0.50);
 }
 .chat-fab.active { transform: scale(0.94); }
 .fab-whale {
@@ -246,7 +246,7 @@ onMounted(scrollToEnd)
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #5b7cff, #2f49d6);
+  background: linear-gradient(145deg, #f08a4b, #d45d20);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -343,11 +343,16 @@ onMounted(scrollToEnd)
   height: 42px;
   border-radius: 50%;
   border: none;
-  background: linear-gradient(145deg, #5b7cff, #2f49d6);
+  background: #e86c2c;
   color: #fff;
   font-size: 18px;
   cursor: pointer;
   flex: 0 0 auto;
+}
+.chat-input button:hover:not(:disabled) {
+  background: #d45d20;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(232, 108, 44, 0.28);
 }
 .chat-input button:disabled { opacity: 0.45; cursor: default; }
 

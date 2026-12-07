@@ -6,11 +6,11 @@
         <div>
           <div class="hero-pill">
             <span :class="['dot', clinicConfig?.bookingOpen ? 'open' : 'paused']"></span>
-            <span>{{ clinicConfig?.bookingNotice || 'Clinic booking is OPEN!' }}</span>
+            <span>{{ clinicConfig?.bookingNotice || 'Clinic booking is open.' }}</span>
           </div>
           <h1 class="hero-title">
-            <span v-for="(w,i) in words('Board-Certified')" :key="'st1'+i" class="hover-word">{{ w }}</span><br />
-            <span><span v-for="(w,i) in words('Clinic Specialists.')" :key="'st2'+i" class="hover-word">{{ w }}</span></span>
+            <span v-for="(w,i) in words('Clinic')" :key="'st1'+i" class="hover-word">{{ w }}</span><br />
+            <span><span v-for="(w,i) in words('Specialists.')" :key="'st2'+i" class="hover-word">{{ w }}</span></span>
           </h1>
         </div>
         <div class="hero-metrics">
@@ -33,10 +33,10 @@
       </div>
       <div class="toolbar-right">
         <input v-model="search" placeholder="Search doctor or specialty..." class="search-input" />
-        <button v-if="isAdmin" @click="showAdd = !showAdd" class="btn-dark-pill">
+        <button v-if="isAdmin" @click="showAdd = !showAdd" class="btn-outline">
           {{ showAdd ? 'Close' : '+ Add Doctor' }}
         </button>
-        <button @click="loadAll" class="btn-light-pill">Refresh</button>
+        <button @click="loadAll" class="btn-outline">Refresh</button>
       </div>
     </div>
 
@@ -47,7 +47,7 @@
       <input v-model="newDoc.timeSlot" placeholder="Time (09:00-11:00)" required />
       <input v-model.number="newDoc.totalQuota" type="number" placeholder="Slots" required />
       <input v-model.number="newDoc.fee" type="number" placeholder="Fee (¥)" required />
-      <button type="submit" class="btn-orange-pill">Save Schedule</button>
+      <button type="submit" class="btn-orange">Save Schedule</button>
     </form>
 
     <p v-if="statusMsg" :class="['feedback', isError ? 'err' : 'ok']">{{ statusMsg }}</p>
@@ -195,17 +195,9 @@ onMounted(loadAll)
 
 .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
 .dept-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.dept-pill { padding: 8px 16px; border-radius: 999px; border: 1px solid #e4e4e7; background: #fff; color: #52525b; font-size: 13px; font-weight: 500; cursor: pointer; }
-.dept-pill:hover { border-color: #18181b; transform: translateY(-1px); }
-.dept-pill.active { background: #18181b; color: #fff; border-color: #18181b; }
 .toolbar-right { display: flex; flex-wrap: wrap; gap: 8px; }
 .search-input { padding: 9px 14px; border-radius: 999px; border: 1px solid #e4e4e7; font-size: 13px; outline: none; min-width: 210px; transition: border-color 0.18s; }
 .search-input:focus { border-color: #d87433; }
-.btn-dark-pill { padding: 9px 16px; border-radius: 999px; border: none; background: #18181b; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
-.btn-dark-pill:hover { transform: translateY(-1px); }
-.btn-light-pill { padding: 9px 16px; border-radius: 999px; border: 1px solid #e4e4e7; background: #fff; color: #18181b; font-size: 13px; font-weight: 500; cursor: pointer; }
-.btn-light-pill:hover { border-color: #18181b; transform: translateY(-1px); }
-.btn-orange-pill { padding: 9px 16px; border-radius: 999px; border: none; background: #e86c2c; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
 
 .add-card { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; padding: 18px; border-radius: 20px; background: #faf9f7; border: 1px solid #eceae4; margin-bottom: 20px; animation: fadeUp 0.22s ease both; }
 .add-card input { padding: 9px 12px; border-radius: 10px; border: 1px solid #e4e4e7; font-size: 13px; }
@@ -231,7 +223,4 @@ onMounted(loadAll)
 .quota-labels b { color: #18181b; }
 .quota-track { height: 6px; border-radius: 999px; background: #f4f4f5; overflow: hidden; }
 .quota-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #8f7a6d, #e86c2c); transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
-.book-btn { width: 100%; padding: 11px; border-radius: 999px; border: none; background: #18181b; color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
-.book-btn:hover:not(.disabled) { background: #e86c2c; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(232,108,44,0.28); }
-.book-btn.disabled { background: #d4d4d8; cursor: not-allowed; }
 </style>

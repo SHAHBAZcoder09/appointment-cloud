@@ -13,9 +13,11 @@ public interface IPharmacyService {
     Medicine addMedicine(Medicine medicine);
     Medicine restock(Integer id, Integer delta);
     Prescription createPrescription(PrescriptionRequest request);
+    Prescription resubmitPrescription(Integer id, PrescriptionRequest request);
     List<Prescription> listPrescriptions(Integer patientId);
     List<Prescription> listPrescriptionsByDoctor(String doctorName);
     List<Prescription> listAllPrescriptions();
+    Prescription reviewPrescription(Integer id, String decision, String reason);
     PharmacyOrder createOrder(OrderRequest request);
     List<PharmacyOrder> listOrders(Integer patientId);
     List<PharmacyOrder> listAllOrders();

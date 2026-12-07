@@ -27,10 +27,12 @@ public class PatientServiceImpl extends ServiceImpl<PatientMapper, Patient> impl
     }
 
     @Override
-    @Cacheable(value = "login", key = "#p0", unless = "#result == null")
+    @Cacheable(value = "login", key = "#p0 == null ? '' : #p0.trim().toLowerCase()", unless = "#result == null")
     public Patient findByUsername(String username) {
+        String normalized = username == null ? "" : username.trim().toLowerCase(java.util.Locale.ROOT);
+        if (normalized.isEmpty()) return null;
         return baseMapper.selectOne(new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<Patient>()
-                .eq(Patient::getUsername, username));
+                .apply("LOWER(username) = {0}", normalized));
     }
 
     @Override

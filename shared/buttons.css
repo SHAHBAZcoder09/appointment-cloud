@@ -1,0 +1,157 @@
+/* Shared button system for all four portals. */
+
+button { font-family: inherit; transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(232, 108, 44, 0.50); }
+button:active:not(:disabled) { transform: scale(0.97); }
+
+/* Shared pill base: identical motion and state timing everywhere. */
+.btn-outline, .btn-orange, .book-btn, .n4-pill-orange, .adm-logout, .btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 999px;
+  font-family: inherit;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    opacity 0.18s ease;
+}
+
+/* Secondary: dark glass, white text. */
+.btn-outline {
+  padding: 9px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(10, 9, 8, 0.18);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
+}
+.btn-outline:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.45);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+}
+
+/* Primary: brand orange. */
+.btn-orange, .book-btn, .n4-pill-orange, .adm-logout {
+  padding: 10px 16px;
+  border: none;
+  background: #e86c2c;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.n4-pill-orange, .adm-logout { padding: 7px 16px; font-size: 12px; }
+.book-btn { width: 100%; padding: 11px; }
+.btn-orange:hover:not(:disabled),
+.book-btn:hover:not(:disabled),
+.n4-pill-orange:hover:not(:disabled),
+.adm-logout:hover:not(:disabled) {
+  background: #d45d20;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(232, 108, 44, 0.28);
+}
+
+/* Danger: soft red. */
+.btn-danger {
+  padding: 9px 16px;
+  border: none;
+  background: #fef2f2;
+  color: #dc2626;
+  font-size: 13px;
+  font-weight: 600;
+}
+.btn-danger:hover:not(:disabled) {
+  background: #fee2e2;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.16);
+}
+
+.btn-block { width: 100%; padding: 12px; font-size: 14px; margin-top: 6px; }
+
+.btn-outline:active:not(:disabled),
+.btn-orange:active:not(:disabled),
+.book-btn:active:not(:disabled),
+.n4-pill-orange:active:not(:disabled),
+.adm-logout:active:not(:disabled),
+.btn-danger:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Navigation tabs. */
+.n4-nav-btn, .adm-link {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.18s ease,
+    color 0.18s ease;
+}
+.n4-nav-btn:hover:not(:disabled), .adm-link:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+.n4-nav-btn.active, .adm-link.active {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+.n4-nav-btn.active:hover:not(:disabled), .adm-link.active:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+/* Page tabs and filter chips. */
+.pharm-tab, .dept-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(10, 9, 8, 0.18);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition:
+    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease;
+}
+.pharm-tab:hover:not(:disabled), .dept-pill:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.42);
+  transform: translateY(-1px);
+}
+.pharm-tab.active, .dept-pill.active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #18181b;
+}
+.pharm-tab.active:hover:not(:disabled), .dept-pill.active:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #18181b;
+}
+
+@media (max-width: 1180px) {
+  .n4-nav-btn, .adm-link { padding: 7px 10px; }
+}

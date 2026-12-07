@@ -77,6 +77,10 @@ INSERT INTO t_patient (username, password, name, phone, age, role)
 SELECT 'dr.usman', 'Dr.usman#1769', 'Dr. Usman Tariq', '9000000010', 44, 'DOCTOR'
 WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'dr.usman');
 
+INSERT INTO t_patient (username, password, name, phone, age, role)
+SELECT 'pharmacist', 'Pharmacist#1769', 'Nadia Raza', '9000000012', 35, 'PHARMACIST'
+WHERE NOT EXISTS (SELECT 1 FROM t_patient WHERE username = 'pharmacist');
+
 INSERT INTO t_schedule (doctor_name, department, schedule_date, time_slot, total_quota, available_quota, fee)
 SELECT 'Dr. Malik', 'Cardiology', '2026-11-22', '09:00-11:00', 10, 5, 50.00
 WHERE NOT EXISTS (
@@ -347,6 +351,7 @@ CREATE TABLE IF NOT EXISTS t_medicine (
     unit VARCHAR(20) NOT NULL DEFAULT 'unit',
     price DECIMAL(10, 2) NOT NULL,
     stock INT NOT NULL DEFAULT 0,
+    reserved_stock INT NOT NULL DEFAULT 0,
     prescription_required TINYINT(1) NOT NULL DEFAULT 1,
     active TINYINT(1) NOT NULL DEFAULT 1
 );
@@ -357,7 +362,8 @@ CREATE TABLE IF NOT EXISTS t_prescription (
     patient_id INT NOT NULL,
     patient_name VARCHAR(50),
     doctor_name VARCHAR(50),
-    status VARCHAR(20) NOT NULL DEFAULT 'ISSUED',
+    status VARCHAR(20) NOT NULL DEFAULT 'RECEIVED',
+    reject_reason VARCHAR(255),
     create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -366,7 +372,11 @@ CREATE TABLE IF NOT EXISTS t_prescription_item (
     prescription_id INT NOT NULL,
     medicine_id INT NOT NULL,
     dosage VARCHAR(100),
-    quantity INT NOT NULL
+    quantity INT NOT NULL,
+    dose_amount DECIMAL(8, 2),
+    dose_unit VARCHAR(20),
+    times_per_day INT,
+    duration_days INT
 );
 
 CREATE TABLE IF NOT EXISTS t_pharmacy_order (
@@ -375,7 +385,7 @@ CREATE TABLE IF NOT EXISTS t_pharmacy_order (
     prescription_id INT NOT NULL,
     patient_id INT NOT NULL,
     patient_name VARCHAR(50),
-    status VARCHAR(20) NOT NULL DEFAULT 'PLACED',
+    status VARCHAR(20) NOT NULL DEFAULT 'RESERVED',
     total_amount DECIMAL(10, 2) NOT NULL,
     pickup_type VARCHAR(20) NOT NULL DEFAULT 'PICKUP',
     create_time TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -422,7 +432,7 @@ SELECT 'Antiseptic Cream 30g', 'Skin care', 'tube', 3.80, 55, 0, 1
 WHERE NOT EXISTS (SELECT 1 FROM t_medicine WHERE name = 'Antiseptic Cream 30g');
 
 INSERT INTO t_prescription (appointment_id, patient_id, patient_name, doctor_name, status, create_time)
-SELECT a.id, p.id, p.name, s.doctor_name, 'ISSUED', NOW()
+SELECT a.id, p.id, p.name, s.doctor_name, 'RECEIVED', NOW()
 FROM t_appointment a
 JOIN t_patient p ON p.id = a.patient_id
 JOIN t_schedule s ON s.id = a.schedule_id
@@ -430,15 +440,15 @@ WHERE a.appointment_no = 'APTDEMO0008'
   AND NOT EXISTS (SELECT 1 FROM t_prescription pr WHERE pr.appointment_id = a.id)
 LIMIT 1;
 
-INSERT INTO t_prescription_item (prescription_id, medicine_id, dosage, quantity)
-SELECT pr.id, m.id, '1 tablet twice daily', 10
+INSERT INTO t_prescription_item (prescription_id, medicine_id, dosage, quantity, dose_amount, dose_unit, times_per_day, duration_days)
+SELECT pr.id, m.id, '1 tablet twice daily', 10, 1.00, 'tablet', 2, 5
 FROM t_prescription pr, t_medicine m
 WHERE pr.appointment_id = (SELECT id FROM t_appointment WHERE appointment_no = 'APTDEMO0008' LIMIT 1)
   AND m.name = 'Paracetamol 500mg'
   AND NOT EXISTS (SELECT 1 FROM t_prescription_item i WHERE i.prescription_id = pr.id AND i.medicine_id = m.id);
 
-INSERT INTO t_prescription_item (prescription_id, medicine_id, dosage, quantity)
-SELECT pr.id, m.id, '1 tablet daily', 20
+INSERT INTO t_prescription_item (prescription_id, medicine_id, dosage, quantity, dose_amount, dose_unit, times_per_day, duration_days)
+SELECT pr.id, m.id, '1 tablet daily', 20, 1.00, 'tablet', 1, 20
 FROM t_prescription pr, t_medicine m
 WHERE pr.appointment_id = (SELECT id FROM t_appointment WHERE appointment_no = 'APTDEMO0008' LIMIT 1)
   AND m.name = 'Vitamin C 500mg'

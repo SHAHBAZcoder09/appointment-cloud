@@ -46,15 +46,17 @@ public class PatientController {
 
     @PostMapping("/register")
     public Result<Patient> register(@RequestBody Patient patient) {
-        if (patient.getUsername() == null || patient.getPassword() == null || patient.getName() == null) {
+        String username = patient.getUsername() == null ? "" : patient.getUsername().trim();
+        if (username.isEmpty() || patient.getPassword() == null || patient.getName() == null) {
             return Result.fail(400, "Username, password, and name are required");
         }
+        patient.setUsername(username);
         String policyError = PasswordUtil.validate(patient.getPassword());
         if (policyError != null) {
             return Result.fail(400, policyError);
         }
         Long exists = patientService.count(new LambdaQueryWrapper<Patient>()
-                .eq(Patient::getUsername, patient.getUsername()));
+                .apply("LOWER(username) = {0}", username.toLowerCase(java.util.Locale.ROOT)));
         if (exists > 0) {
             return Result.fail(400, "Username already exists");
         }

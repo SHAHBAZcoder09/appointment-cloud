@@ -3,7 +3,15 @@ import { ref } from 'vue'
 // Shared translation engine for the patient and admin apps.
 // Each app passes its own dictionary and only keeps the wording.
 export function createI18n({ dict, patterns = [], messages = {}, inlineKeys = [], storageKey, defaultLang = 'en' }) {
-  const lang = ref(localStorage.getItem(storageKey) || defaultLang)
+  const fromUrl = (() => {
+    try {
+      return new URLSearchParams(window.location.search).get('lang')
+    } catch {
+      return null
+    }
+  })()
+  if (fromUrl === 'en' || fromUrl === 'zh') localStorage.setItem(storageKey, fromUrl)
+  const lang = ref(fromUrl === 'en' || fromUrl === 'zh' ? fromUrl : localStorage.getItem(storageKey) || defaultLang)
   const keys = [...inlineKeys, ...Object.keys(messages)].sort((a, b) => b.length - a.length)
 
   const nodeState = new WeakMap()
