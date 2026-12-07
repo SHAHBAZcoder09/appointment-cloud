@@ -219,6 +219,8 @@ const dict = {
   'ORDERED': '已下单',
   'DISPENSED': '已发药',
   'RESERVED': '已预留',
+  'PICKUP': '自取',
+  'reserved': '已预留',
   'READY': '已备好'
 }
 
@@ -251,7 +253,7 @@ const messages = {
 }
 
 const inlineKeys = [
-  'Fee: ¥', 'Patient:', 'Slots:',
+  'Fee: ¥', 'Patient:', 'Slots:', 'PICKUP', 'reserved',
   'Cardiology', 'Dermatology', 'Pediatrics', 'Neurology', 'Orthopedics', 'Ophthalmology',
   'General Medicine', 'Dentistry', 'Gynecology', 'Urology', 'Psychiatry', 'Endocrinology',
   'Gastroenterology', 'Oncology', 'Radiology'

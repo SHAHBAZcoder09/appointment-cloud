@@ -125,7 +125,7 @@
           <div v-if="p.rejectReason" class="doctor-meta">Reason: {{ p.rejectReason }}</div>
         </div>
         <div class="rx-side">
-          <span class="muted">{{ p.createTime }}</span>
+          <span class="muted">{{ formatDateTime(p.createTime) }}</span>
           <button v-if="canEdit(p)" class="btn-outline" type="button" @click="openEdit(p)">Edit &amp; resubmit</button>
         </div>
       </div>
@@ -139,13 +139,15 @@ import { ref, computed, onMounted } from 'vue'
 import { lang, words } from '../admin-portal/src/i18n.js'
 import { useAutoRefresh } from './useAutoRefresh.js'
 import { formatDosage, suggestedQuantity } from './dosage.js'
+import { createApi } from './api.js'
+import { formatDateTime } from './format.js'
 
 const props = defineProps({
   token: { type: String, default: '' },
   doctorName: { type: String, default: '' }
 })
 
-const BASE = 'http://localhost:7000'
+const api = createApi(() => props.token)
 const appointments = ref([])
 const prescriptions = ref([])
 const medicines = ref([])
@@ -170,21 +172,6 @@ useAutoRefresh(() => loadAll(true), {
 })
 
 onMounted(() => loadAll(false))
-
-async function api(path, options = {}) {
-  const res = await fetch(`${BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${props.token}`,
-      ...(options.headers || {})
-    }
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`)
-  if (data.code && data.code !== 200) throw new Error(data.message || 'Request failed')
-  return data.data
-}
 
 async function loadAll(silent = false) {
   if (!silent) message.value = ''

@@ -24,15 +24,22 @@ public class AppointmentController {
 
     @RequestMapping(value = "/book/{patientId}/{scheduleId}", method = {RequestMethod.GET, RequestMethod.POST})
     @SentinelResource(value = "bookAppointment", blockHandler = "bookBlockHandler", fallback = "bookFallback")
-    public Result<Appointment> book(@PathVariable Integer patientId, @PathVariable Integer scheduleId) {
+    public Result<Appointment> book(@PathVariable Integer patientId, @PathVariable Integer scheduleId,
+                                    @RequestHeader(value = "X-User-Id", required = false) String userId,
+                                    @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (!isAdmin(role) && !(isPatient(role) && String.valueOf(patientId).equals(userId))) {
+            return Result.fail(403, "You can only book for your own account");
+        }
         return Result.ok(appointmentService.book(patientId, scheduleId));
     }
 
-    public Result<Appointment> bookBlockHandler(Integer patientId, Integer scheduleId, BlockException ex) {
+    public Result<Appointment> bookBlockHandler(Integer patientId, Integer scheduleId,
+                                               String userId, String role, BlockException ex) {
         return Result.fail(429, "Too many booking requests! Blocked by Sentinel rate limiter.");
     }
 
-    public Result<Appointment> bookFallback(Integer patientId, Integer scheduleId, Throwable ex) {
+    public Result<Appointment> bookFallback(Integer patientId, Integer scheduleId,
+                                           String userId, String role, Throwable ex) {
         if (ex instanceof BizException biz) {
             return Result.fail(biz.getCode(), biz.getMessage());
         }
@@ -40,30 +47,69 @@ public class AppointmentController {
     }
 
     @RequestMapping(value = "/cancel/{id}", method = {RequestMethod.GET, RequestMethod.POST})
-    public Result<Appointment> cancel(@PathVariable Integer id) {
+    public Result<Appointment> cancel(@PathVariable Integer id,
+                                      @RequestHeader(value = "X-User-Id", required = false) String userId,
+                                      @RequestHeader(value = "X-User-Role", required = false) String role) {
+        Appointment appointment = appointmentService.findById(id);
+        if (!isAdmin(role) && !(isPatient(role) && String.valueOf(appointment.getPatientId()).equals(userId))) {
+            return Result.fail(403, "You can only cancel your own appointment");
+        }
         return Result.ok(appointmentService.cancel(id));
     }
 
     @GetMapping("/find/{id}")
-    public Result<Appointment> findById(@PathVariable Integer id) {
-        return Result.ok(appointmentService.findById(id));
+    public Result<Appointment> findById(@PathVariable Integer id,
+                                        @RequestHeader(value = "X-User-Id", required = false) String userId,
+                                        @RequestHeader(value = "X-User-Role", required = false) String role,
+                                        @RequestHeader(value = "X-Display-Name", required = false) String displayName) {
+        Appointment appointment = appointmentService.findById(id);
+        if (role != null) {
+            boolean admin = isAdmin(role);
+            boolean owner = isPatient(role) && String.valueOf(appointment.getPatientId()).equals(userId);
+            boolean doctor = "DOCTOR".equalsIgnoreCase(role)
+                    && appointment.getSchedule() != null
+                    && displayName != null
+                    && displayName.equals(appointment.getSchedule().getDoctorName());
+            if (!admin && !owner && !doctor) {
+                return Result.fail(403, "You can only view your own appointment");
+            }
+        }
+        return Result.ok(appointment);
     }
 
     @PostMapping("/{id}/complete")
     public Result<Appointment> complete(@PathVariable Integer id,
                                         @RequestHeader(value = "X-User-Role", required = false) String role,
                                         @RequestHeader(value = "X-Display-Name", required = false) String doctorName) {
+        if (!isAdmin(role) && !"DOCTOR".equalsIgnoreCase(role)) {
+            return Result.fail(403, "Only a doctor can complete a visit");
+        }
         return Result.ok(appointmentService.complete(id, role, doctorName));
     }
 
     @GetMapping("/list/{patientId}")
-    public Result<List<Appointment>> listByPatient(@PathVariable Integer patientId) {
+    public Result<List<Appointment>> listByPatient(@PathVariable Integer patientId,
+                                                   @RequestHeader(value = "X-User-Id", required = false) String userId,
+                                                   @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (!isAdmin(role) && !(isPatient(role) && String.valueOf(patientId).equals(userId))) {
+            return Result.fail(403, "You can only view your own appointments");
+        }
         return Result.ok(appointmentService.findByPatientId(patientId));
     }
 
     @GetMapping("/findAll")
-    public Result<List<Appointment>> findAll() {
-        return Result.ok(appointmentService.findAllAggregated());
+    public Result<List<Appointment>> findAll(@RequestHeader(value = "X-User-Role", required = false) String role,
+                                             @RequestHeader(value = "X-Display-Name", required = false) String displayName) {
+        if (isAdmin(role)) {
+            return Result.ok(appointmentService.findAllAggregated());
+        }
+        if ("DOCTOR".equalsIgnoreCase(role) && displayName != null) {
+            List<Appointment> own = appointmentService.findAllAggregated().stream()
+                    .filter(a -> a.getSchedule() != null && displayName.equals(a.getSchedule().getDoctorName()))
+                    .toList();
+            return Result.ok(own);
+        }
+        return Result.fail(403, "Clinic staff access only");
     }
 
     @GetMapping("/lb/port")
@@ -82,5 +128,13 @@ public class AppointmentController {
 
     public Result<String> degradeFallback(Boolean fail, Throwable ex) {
         return Result.fail(503, "Circuit breaker fallback triggered!");
+    }
+
+    private static boolean isAdmin(String role) {
+        return "ADMIN".equalsIgnoreCase(role);
+    }
+
+    private static boolean isPatient(String role) {
+        return "PATIENT".equalsIgnoreCase(role);
     }
 }

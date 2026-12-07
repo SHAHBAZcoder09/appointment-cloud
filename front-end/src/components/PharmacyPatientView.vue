@@ -36,7 +36,9 @@
         <button v-if="p.status === 'APPROVED'" class="btn-orange" :disabled="orderingId === p.id" @click="order(p)">{{ orderingId === p.id ? 'Ordering…' : 'Order for pickup' }}</button>
         <span v-else-if="p.status === 'RECEIVED'" class="pharm-note">Awaiting pharmacist review</span>
         <span v-else-if="p.status === 'REJECTED'" class="pharm-note">Rejected: {{ p.rejectReason || 'see pharmacy' }}</span>
-        <span v-else-if="p.status === 'ORDERED'" class="pharm-note">Order placed - pay at the counter</span>
+        <span v-else-if="p.status === 'ORDERED'" class="pharm-note">
+          {{ orderFor(p)?.status === 'READY' ? 'Ready for pickup at the pharmacy counter.' : 'Order placed - pay at the counter' }}
+        </span>
         <span v-else class="pharm-note">Dispensed</span>
       </div>
     </div>
@@ -52,13 +54,13 @@
           </div>
           <div class="pharm-title">
             <template v-if="o.saving">Saving order…</template>
-            <template v-else>¥{{ o.totalAmount }} · {{ o.pickupType }}</template>
+            <template v-else>¥{{ formatMoney(o.totalAmount) }} · {{ o.pickupType }}</template>
           </div>
           <div class="pharm-items">
             <span v-for="(i, idx) in o.items" :key="i.id ?? idx">{{ i.medicineName }} ×{{ i.quantity }}</span>
           </div>
         </div>
-        <span class="pharm-note">{{ o.createTime }}</span>
+        <span class="pharm-note">{{ formatDateTime(o.createTime) }}</span>
       </div>
     </div>
     <div v-else class="empty-card">No pharmacy orders yet.</div>
@@ -70,32 +72,19 @@ import { ref, onMounted } from 'vue'
 import { lang } from '../i18n'
 import { useAutoRefresh } from '../../../shared/useAutoRefresh.js'
 import { formatDosage } from '../../../shared/dosage.js'
+import { createApi } from '../../../shared/api.js'
+import { formatDateTime, formatMoney } from '../../../shared/format.js'
 
 const props = defineProps({
   patient: { type: Object, default: null },
   token: { type: String, default: '' }
 })
 
-const BASE = 'http://localhost:7000'
+const api = createApi(() => props.token)
 const prescriptions = ref([])
 const orders = ref([])
 const message = ref('')
 const orderingId = ref(null)
-
-async function api(path, options = {}) {
-  const res = await fetch(`${BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${props.token}`,
-      ...(options.headers || {})
-    }
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`)
-  if (data.code && data.code !== 200) throw new Error(data.message || 'Request failed')
-  return data.data
-}
 
 async function loadAll(silent = false) {
   if (!props.patient) return
@@ -156,6 +145,10 @@ function orderStatusClass(status) {
   if (status === 'CANCELLED') return 'cancelled'
   if (status === 'READY' || status === 'DISPENSED') return 'ordered'
   return 'issued'
+}
+
+function orderFor(prescription) {
+  return orders.value.find(order => order.prescriptionId === prescription.id) || null
 }
 
 useAutoRefresh(() => loadAll(true), {

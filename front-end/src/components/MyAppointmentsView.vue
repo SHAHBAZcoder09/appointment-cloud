@@ -75,6 +75,7 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
+import { API_BASE } from '../../../shared/api.js'
 const props = defineProps(['patient', 'token'])
 const emit = defineEmits(['cancelled'])
 const appointments = ref([]); const loading = ref(false); const msg = ref(''); const receipt = ref(null)
@@ -85,12 +86,12 @@ function printSlip() { window.print() }
 async function loadAppointments() {
   loading.value = true
   try {
-    const res = await fetch(`http://localhost:7000/appointment/list/${props.patient.id}`, { headers: { Authorization: `Bearer ${props.token}` } })
+    const res = await fetch(`${API_BASE}/appointment/list/${props.patient.id}`, { headers: { Authorization: `Bearer ${props.token}` } })
     const data = await res.json(); appointments.value = data.data || []
   } finally { loading.value = false }
 }
 async function cancel(id) {
-  const res = await fetch(`http://localhost:7000/appointment/cancel/${id}`, { method: 'POST', headers: { Authorization: `Bearer ${props.token}` } })
+  const res = await fetch(`${API_BASE}/appointment/cancel/${id}`, { method: 'POST', headers: { Authorization: `Bearer ${props.token}` } })
   const data = await res.json(); msg.value = data.code === 200 ? 'Appointment cancelled and quota released.' : data.message
   await loadAppointments(); emit('cancelled')
 }

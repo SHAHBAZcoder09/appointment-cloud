@@ -79,7 +79,7 @@
             </div>
           </div>
 
-          <p v-if="message" class="auth-msg err">{{ message }}</p>
+          <p v-if="message" :class="['auth-msg', messageError ? 'err' : 'ok']">{{ message }}</p>
 
           <div class="list-toolbar">
             <h3 class="list-heading">{{ section === 'prescriptions' ? 'Prescription review' : 'Pickup orders' }}</h3>
@@ -121,7 +121,7 @@
                     <span class="mono-pill">{{ o.orderNo }}</span>
                     <span :class="['status-pill', orderStatusClass(o.status)]">{{ o.status }}</span>
                   </div>
-                  <div class="pharm-title">{{ o.patientName }} · ¥{{ o.totalAmount }} · {{ o.pickupType }}</div>
+                  <div class="pharm-title">{{ o.patientName }} · ¥{{ formatMoney(o.totalAmount) }} · {{ o.pickupType }}</div>
                   <div class="pharm-items">
                     <span v-for="i in o.items" :key="i.id ?? i.medicineId">{{ i.medicineName }} ×{{ i.quantity }}</span>
                   </div>
@@ -149,8 +149,10 @@ import LangToggle from '../../shared/LangToggle.vue'
 import PortalSwitcher from '../../shared/PortalSwitcher.vue'
 import { useAutoRefresh } from '../../shared/useAutoRefresh.js'
 import { formatDosage } from '../../shared/dosage.js'
+import { createApi, API_BASE } from '../../shared/api.js'
+import { formatDateTime, formatMoney } from '../../shared/format.js'
 
-const BASE = 'http://localhost:7000'
+const api = createApi(() => token.value)
 const username = ref('')
 const password = ref('')
 const loading = ref(false)
@@ -161,6 +163,7 @@ const section = ref('prescriptions')
 const prescriptions = ref([])
 const orders = ref([])
 const message = ref('')
+const messageError = ref(false)
 const busyId = ref(null)
 
 const heroRef = ref(null)
@@ -184,26 +187,11 @@ const pendingReview = computed(() => prescriptions.value.filter(p => p.status ==
 const activeOrders = computed(() => orders.value.filter(o => o.status === 'RESERVED' || o.status === 'READY').length)
 const dispensed = computed(() => orders.value.filter(o => o.status === 'DISPENSED').length)
 
-async function api(path, options = {}) {
-  const res = await fetch(`${BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token.value}`,
-      ...(options.headers || {})
-    }
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`)
-  if (data.code && data.code !== 200) throw new Error(data.message || 'Request failed')
-  return data.data
-}
-
 async function login() {
   loading.value = true
   error.value = ''
   try {
-    const res = await fetch(`${BASE}/patient/login`, {
+    const res = await fetch(`${API_BASE}/patient/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: username.value, password: password.value })
@@ -234,7 +222,10 @@ function logout() {
 }
 
 async function loadAll(silent = false) {
-  if (!silent) message.value = ''
+  if (!silent) {
+    message.value = ''
+    messageError.value = false
+  }
   try {
     const [pres, ords] = await Promise.all([
       api('/pharmacy/prescriptions/all'),
@@ -243,14 +234,21 @@ async function loadAll(silent = false) {
     prescriptions.value = pres || []
     orders.value = ords || []
   } catch (e) {
-    if (!silent) message.value = e.message
+    if (!silent) {
+      message.value = e.message
+      messageError.value = true
+    }
   }
 }
 
 async function review(prescription, decision) {
   let reason = ''
   if (decision === 'REJECTED') {
-    reason = window.prompt('Reason for rejection:', 'Prescription needs clarification') || ''
+    const chinese = lang.value === 'zh'
+    reason = window.prompt(
+      chinese ? '拒绝原因：' : 'Reason for rejection:',
+      chinese ? '处方需要说明' : 'Prescription needs clarification'
+    ) || ''
     if (!reason.trim()) return
   }
   busyId.value = prescription.id
@@ -258,22 +256,29 @@ async function review(prescription, decision) {
     await api(`/pharmacy/prescription/${prescription.id}/review?decision=${decision}&reason=${encodeURIComponent(reason)}`, { method: 'POST' })
     await loadAll()
     message.value = decision === 'APPROVED' ? 'Prescription approved.' : 'Prescription rejected.'
+    messageError.value = false
   } catch (e) {
     message.value = e.message
+    messageError.value = true
   } finally {
     busyId.value = null
   }
 }
 
 async function setOrderStatus(order, status) {
-  if (status === 'CANCELLED' && !window.confirm('Cancel this reservation and release stock?')) return
+  if (status === 'DISPENSED'
+      && !window.confirm('Dispense this order? Stock will be deducted and cannot be undone.')) return
+  if (status === 'CANCELLED'
+      && !window.confirm('Cancel this reservation and release stock?')) return
   busyId.value = order.id
   try {
     await api(`/pharmacy/order/${order.id}/status?value=${status}`, { method: 'POST' })
     await loadAll()
     message.value = `Order ${status.toLowerCase()}.`
+    messageError.value = false
   } catch (e) {
     message.value = e.message
+    messageError.value = true
   } finally {
     busyId.value = null
   }

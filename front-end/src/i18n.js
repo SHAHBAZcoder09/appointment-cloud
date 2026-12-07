@@ -149,6 +149,8 @@ const dict = {
   'Saving order…': '正在保存订单…',
   'Clinic doctor': '诊所医生',
   'No prescriptions yet. Your doctor will add one after your visit.': '暂无处方。就诊后医生会为您添加。',
+  'PICKUP': '自取',
+  'Ready for pickup at the pharmacy counter.': '已备好，请到药房柜台取药。',
   'No pharmacy orders yet.': '暂无药房订单。',
   'Prescription ordered. Pay at the pharmacy counter.': '处方已下单，请在药房柜台付款。',
   'Order placed — pay at the counter': '已下单 — 请在柜台付款',
@@ -198,7 +200,7 @@ const messages = {
 }
 
 const inlineKeys = [
-  '· Fee: ¥', 'Fee: ¥', 'Patient:', 'Slots:', 'NO:',
+  '· Fee: ¥', 'Fee: ¥', 'Patient:', 'Slots:', 'NO:', 'PICKUP',
   'Cardiology', 'Dermatology', 'Pediatrics', 'Neurology', 'Orthopedics', 'Ophthalmology',
   'General Medicine', 'Dentistry', 'Gynecology', 'Urology', 'Psychiatry', 'Endocrinology',
   'Gastroenterology', 'Oncology', 'Radiology'

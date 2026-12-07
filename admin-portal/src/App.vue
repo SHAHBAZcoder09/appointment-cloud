@@ -68,7 +68,7 @@
         <div class="hero-banner">
           <div class="banner-inner">
             <div>
-              <span class="pill-glass">Live Clinic Feed · TiDB Cloud</span>
+              <span class="pill-glass">Live Clinic Feed Â· TiDB Cloud</span>
               <h2>
                 <span v-for="(w, i) in words('All Patient')" :key="'ah1' + i" class="hover-word">{{ w }}</span><br />
                 <span><span v-for="(w, i) in words('Appointments.')" :key="'ah2' + i" class="hover-word">{{ w }}</span></span>
@@ -93,10 +93,10 @@
                 <span :class="['status-pill', b.status === 'CANCELLED' ? 'off' : 'ok']">{{ b.status }}</span>
               </div>
               <div style="font-weight:600;font-size:16px;">
-                Patient: {{ b.patient?.name || b.patientId }} → {{ b.schedule?.doctorName }} ({{ b.schedule?.department }})
+                Patient: {{ b.patient?.name || b.patientId }} â†’ {{ b.schedule?.doctorName }} ({{ b.schedule?.department }})
               </div>
               <div style="font-size:13px;color:rgba(255,255,255,0.78);margin-top:4px;">
-                {{ b.schedule?.scheduleDate }} · {{ b.schedule?.timeSlot }} · Fee: ¥{{ b.schedule?.fee }}
+                {{ b.schedule?.scheduleDate }} Â· {{ b.schedule?.timeSlot }} Â· Fee: Â¥{{ b.schedule?.fee }}
               </div>
             </div>
             <button v-if="b.status === 'BOOKED'" @click="cancelBooking(b.id)" class="btn-danger">Force Cancel</button>
@@ -126,12 +126,12 @@
         </div>
 
         <form @submit.prevent="addDoctor" class="add-grid">
-          <input v-model="newDoc.doctorName" placeholder="Doctor Name" required />
-          <input v-model="newDoc.department" placeholder="Department" required />
-          <input v-model="newDoc.scheduleDate" placeholder="Date" required />
-          <input v-model="newDoc.timeSlot" placeholder="Time Slot" required />
-          <input v-model.number="newDoc.totalQuota" type="number" placeholder="Slots" required />
-          <input v-model.number="newDoc.fee" type="number" placeholder="Fee (¥)" required />
+          <input v-model="newDoc.doctorName" aria-label="Doctor name" placeholder="Doctor Name" required />
+          <input v-model="newDoc.department" aria-label="Department" placeholder="Department" required />
+          <input v-model="newDoc.scheduleDate" aria-label="Schedule date" placeholder="Date" required />
+          <input v-model="newDoc.timeSlot" aria-label="Time slot" placeholder="Time Slot" required />
+          <input v-model.number="newDoc.totalQuota" aria-label="Total slots" type="number" placeholder="Slots" required />
+          <input v-model.number="newDoc.fee" aria-label="Fee" type="number" placeholder="Fee (Â¥)" required />
           <button type="submit" class="btn-orange">+ Add Doctor</button>
         </form>
         <p v-if="docMsg" style="color:#059669;font-weight:600;font-size:13px;">{{ docMsg }}</p>
@@ -140,10 +140,10 @@
           <div v-for="s in schedules" :key="s.id" class="doc-card">
             <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
               <span class="pill-light">{{ s.department }}</span>
-              <b>¥{{ s.fee }}</b>
+              <b>Â¥{{ s.fee }}</b>
             </div>
             <h3 style="margin:0 0 4px;">{{ s.doctorName }}</h3>
-            <div style="font-size:13px;color:rgba(255,255,255,0.78);margin-bottom:14px;">{{ s.scheduleDate }} · {{ s.timeSlot }}</div>
+            <div style="font-size:13px;color:rgba(255,255,255,0.78);margin-bottom:14px;">{{ s.scheduleDate }} Â· {{ s.timeSlot }}</div>
             <div style="font-size:12px;color:rgba(255,255,255,0.88);margin-bottom:6px;">Slots: <b>{{ s.availableQuota }} / {{ s.totalQuota }}</b></div>
             <div class="track"><div class="fill" :style="{ width: (s.availableQuota / s.totalQuota * 100) + '%' }"></div></div>
           </div>
@@ -178,6 +178,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { lang, toggleLang, initI18n, words } from './i18n'
+import { API_BASE } from '../../shared/api.js'
 import PharmacyAdminView from './components/PharmacyAdminView.vue'
 import PasswordField from '../../shared/PasswordField.vue'
 import LangToggle from '../../shared/LangToggle.vue'
@@ -199,10 +200,10 @@ const softStyle = computed(() => ({ transform: `translate3d(${mx.value * 6}px, $
 const mainStyle = computed(() => ({ transform: `translate3d(${mx.value * 12}px, ${my.value * 9}px, 0)` }))
 const deepStyle = computed(() => ({ transform: `translate3d(${mx.value * 16}px, ${my.value * 12}px, 0)` }))
 
-const doctorCount = ref('—')
+const doctorCount = ref('â€”')
 async function loadStats() {
   try {
-    const res = await fetch('http://localhost:7000/schedule/findAll')
+    const res = await fetch(API_BASE + '/schedule/findAll')
     const data = await res.json()
     const d = new Date()
     const pad = n => String(n).padStart(2, '0')
@@ -210,7 +211,7 @@ async function loadStats() {
     const upcoming = (data.data || []).filter(s => String(s.scheduleDate) >= today)
     doctorCount.value = new Set(upcoming.map(s => s.doctorName)).size
   } catch {
-    doctorCount.value = '—'
+    doctorCount.value = 'â€”'
   }
 }
 
@@ -235,13 +236,13 @@ function log(t) { logs.value.unshift(`[${new Date().toLocaleTimeString('en-GB', 
 async function login() {
   loading.value = true; loginErr.value = ''
   try {
-    const res = await fetch('http://localhost:7000/patient/login', {
+    const res = await fetch(`${API_BASE}/patient/login`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: username.value, password: password.value })
     })
     const data = await res.json()
     const patient = data.data?.patient
-    if (data.code === 200 && patient && (patient.role === 'ADMIN' || patient.username === 'Denji')) {
+    if (data.code === 200 && patient && patient.role === 'ADMIN') {
       admin.value = patient; token.value = data.data.token
       tab.value = 'bookings'
       await Promise.all([loadBookings(), loadSchedules()])
@@ -258,24 +259,25 @@ async function login() {
 function logout() { admin.value = null; token.value = '' }
 
 async function loadBookings() {
-  const res = await fetch('http://localhost:7000/appointment/findAll', { headers: { Authorization: `Bearer ${token.value}` } })
+  const res = await fetch(API_BASE + '/appointment/findAll', { headers: { Authorization: `Bearer ${token.value}` } })
   const data = await res.json()
   bookings.value = data.data || []
 }
 
 async function cancelBooking(id) {
-  await fetch(`http://localhost:7000/appointment/cancel/${id}`, { method: 'POST', headers: { Authorization: `Bearer ${token.value}` } })
+  if (!window.confirm('Cancel this booking and release the slot?')) return
+  await fetch(`${API_BASE}/appointment/cancel/${id}`, { method: 'POST', headers: { Authorization: `Bearer ${token.value}` } })
   await Promise.all([loadBookings(), loadSchedules()])
 }
 
 async function loadSchedules() {
-  const res = await fetch('http://localhost:7000/schedule/findAll')
+  const res = await fetch(API_BASE + '/schedule/findAll')
   const data = await res.json()
   schedules.value = data.data || []
 }
 
 async function addDoctor() {
-  const res = await fetch('http://localhost:7000/schedule/add', {
+  const res = await fetch(API_BASE + '/schedule/add', {
     method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token.value}` },
     body: JSON.stringify(newDoc)
   })
@@ -287,33 +289,33 @@ async function addDoctor() {
 }
 
 async function testLB() {
-  const res = await fetch('http://localhost:7000/appointment/lb/port')
+  const res = await fetch(API_BASE + '/appointment/lb/port')
   const data = await res.json()
-  log(`LoadBalancer → service-patient port ${data.data}`)
+  log(`LoadBalancer â†’ service-patient port ${data.data}`)
 }
 async function testSentinelBurst() {
   const calls = [1, 2, 3, 4].map(() =>
-    fetch('http://localhost:7000/appointment/book/1/999', {
+    fetch(API_BASE + '/appointment/book/1/999', {
       method: 'POST', headers: { Authorization: `Bearer ${token.value}` }
     }).then(r => r.json())
   )
   const results = await Promise.all(calls)
-  results.forEach((d, i) => log(`Sentinel Burst #${i + 1} → code ${d.code}: ${d.message}`))
+  results.forEach((d, i) => log(`Sentinel Burst #${i + 1} â†’ code ${d.code}: ${d.message}`))
 }
 async function testSentinelFallback() {
-  const res = await fetch('http://localhost:7000/appointment/degrade/true')
+  const res = await fetch(API_BASE + '/appointment/degrade/true')
   const data = await res.json()
-  log(`Sentinel Fallback → code ${data.code}: ${data.message}`)
+  log(`Sentinel Fallback â†’ code ${data.code}: ${data.message}`)
 }
 async function testNacos() {
-  const res = await fetch('http://localhost:7000/schedule/config')
+  const res = await fetch(API_BASE + '/schedule/config')
   const data = await res.json()
-  log(`Nacos Config → open=${data.data.bookingOpen}, notice="${data.data.bookingNotice}"`)
+  log(`Nacos Config â†’ open=${data.data.bookingOpen}, notice="${data.data.bookingNotice}"`)
 }
 async function testGateway() {
-  const res = await fetch('http://localhost:7000/appointment/findAll')
+  const res = await fetch(API_BASE + '/appointment/findAll')
   const data = await res.json()
-  log(`Gateway (no JWT) → HTTP ${res.status}: ${data.message}`)
+  log(`Gateway (no JWT) â†’ HTTP ${res.status}: ${data.message}`)
 }
 </script>
 

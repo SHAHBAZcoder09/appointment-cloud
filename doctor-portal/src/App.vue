@@ -76,8 +76,9 @@ import PasswordField from '../../shared/PasswordField.vue'
 import LangToggle from '../../shared/LangToggle.vue'
 import PortalSwitcher from '../../shared/PortalSwitcher.vue'
 import { lang, toggleLang, initI18n, words } from '../../admin-portal/src/i18n.js'
+import { API_BASE } from '../../shared/api.js'
 
-const BASE = 'http://localhost:7000'
+const BASE = API_BASE
 const username = ref('')
 const password = ref('')
 const loading = ref(false)

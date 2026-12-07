@@ -14,6 +14,7 @@ public interface IPharmacyService {
     Medicine restock(Integer id, Integer delta);
     Prescription createPrescription(PrescriptionRequest request);
     Prescription resubmitPrescription(Integer id, PrescriptionRequest request);
+    Prescription findPrescription(Integer id);
     List<Prescription> listPrescriptions(Integer patientId);
     List<Prescription> listPrescriptionsByDoctor(String doctorName);
     List<Prescription> listAllPrescriptions();

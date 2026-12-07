@@ -69,12 +69,21 @@ public class PatientController {
     }
 
     @GetMapping("/find/{id}")
-    public Result<Patient> findById(@PathVariable Integer id) {
+    public Result<Patient> findById(@PathVariable Integer id,
+                                   @RequestHeader(value = "X-User-Id", required = false) String userId,
+                                   @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (role != null && !"ADMIN".equalsIgnoreCase(role)
+                && !("PATIENT".equalsIgnoreCase(role) && String.valueOf(id).equals(userId))) {
+            return Result.fail(403, "You can only view your own account");
+        }
         return Result.ok(patientService.findById(id));
     }
 
     @GetMapping("/findAll")
-    public Result<List<Patient>> findAll() {
+    public Result<List<Patient>> findAll(@RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (role != null && !"ADMIN".equalsIgnoreCase(role)) {
+            return Result.fail(403, "Admin access only");
+        }
         return Result.ok(patientService.findAll());
     }
     @GetMapping("/port")

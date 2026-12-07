@@ -1,51 +1,27 @@
-# ---------- Java / Maven ----------
-# Maven build output
-target/
-**/target/
-*.class
-hs_err_pid*
-replay_pid*
-
-# ---------- Node / Vite ----------
-# Restored automatically from offline bundles
+.env
+.env.*
+!.env.example
 node_modules/
-**/node_modules/
 dist/
-**/dist/
+target/
+*.class
+*.log
+logs/
+*.pid
 .vite/
 coverage/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-
-# ---------- Local runtime ----------
-logs/
-*.log
-*.pid
-
-# ---------- Secrets ----------
-# Keep the real TiDB / JWT credentials out of GitHub.
-.env
-.env.local
-.env.*.local
-# Safe template for other developers
-!.env.example
-
-# ---------- Offline USB bundle ----------
-# Docker images + node_modules + Maven cache
 offline/
-_archive/
-
-# ---------- Editors / OS ----------
+temp/
 .idea/
 *.iml
 .vscode/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# ---------- Temporary files ----------
 *.tmp
 *.bak
 *.swp

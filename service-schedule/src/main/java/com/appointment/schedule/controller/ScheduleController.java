@@ -45,7 +45,11 @@ public class ScheduleController {
     }
 
     @PostMapping("/add")
-    public Result<DoctorSchedule> add(@RequestBody DoctorSchedule schedule) {
+    public Result<DoctorSchedule> add(@RequestBody DoctorSchedule schedule,
+                                      @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (role != null && !"ADMIN".equalsIgnoreCase(role)) {
+            return Result.fail(403, "Admin access only");
+        }
         if (schedule.getAvailableQuota() == null) {
             schedule.setAvailableQuota(schedule.getTotalQuota());
         }
@@ -54,7 +58,11 @@ public class ScheduleController {
     }
 
     @PostMapping("/deduct/{id}")
-    public Result<DoctorSchedule> deduct(@PathVariable Integer id) {
+    public Result<DoctorSchedule> deduct(@PathVariable Integer id,
+                                         @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (role != null && !"ADMIN".equalsIgnoreCase(role)) {
+            return Result.fail(403, "Admin access only");
+        }
         if (!bookingOpen) {
             return Result.fail(403, "Booking is currently paused by clinic admin (Nacos Config)");
         }
@@ -66,7 +74,11 @@ public class ScheduleController {
     }
 
     @PostMapping("/release/{id}")
-    public Result<DoctorSchedule> release(@PathVariable Integer id) {
+    public Result<DoctorSchedule> release(@PathVariable Integer id,
+                                          @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (role != null && !"ADMIN".equalsIgnoreCase(role)) {
+            return Result.fail(403, "Admin access only");
+        }
         DoctorSchedule updated = scheduleService.releaseQuota(id);
         if (updated == null) {
             return Result.fail(404, "Schedule not found");

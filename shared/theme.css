@@ -140,3 +140,12 @@ input::placeholder { color: rgba(255,255,255,0.52) !important; }
 @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes horizonBreathe { 0%,100% { opacity: 0.82; transform: translateY(0px); } 50% { opacity: 1; transform: translateY(-6px); } }
 @keyframes crownPulse { 0%,100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(251,191,36,0.85)); } 50% { transform: scale(1.12); filter: drop-shadow(0 0 12px rgba(251,191,36,1)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -160,6 +160,11 @@ public class PharmacyServiceImpl implements IPharmacyService {
     }
 
     @Override
+    public Prescription findPrescription(Integer id) {
+        return prescriptionMapper.selectById(id);
+    }
+
+    @Override
     @Transactional
     @CacheEvict(value = {"medicines", "prescriptions", "orders"}, allEntries = true)
     public Prescription resubmitPrescription(Integer id, PrescriptionRequest request) {

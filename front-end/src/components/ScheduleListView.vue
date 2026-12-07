@@ -32,7 +32,7 @@
           :class="['dept-pill', { active: selectedDept === dept }]">{{ dept }}</button>
       </div>
       <div class="toolbar-right">
-        <input v-model="search" placeholder="Search doctor or specialty..." class="search-input" />
+        <input v-model="search" aria-label="Search doctor or specialty" placeholder="Search doctor or specialty..." class="search-input" />
         <button v-if="isAdmin" @click="showAdd = !showAdd" class="btn-outline">
           {{ showAdd ? 'Close' : '+ Add Doctor' }}
         </button>
@@ -91,6 +91,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { words } from '../i18n'
+import { API_BASE } from '../../../shared/api.js'
 
 const props = defineProps(['patient', 'token', 'isAdmin'])
 const emit = defineEmits(['booked'])
@@ -139,8 +140,8 @@ async function loadAll() {
   loading.value = true
   try {
     const [sRes, cRes] = await Promise.all([
-      fetch('http://localhost:7000/schedule/findAll'),
-      fetch('http://localhost:7000/schedule/config')
+      fetch(`${API_BASE}/schedule/findAll`),
+      fetch(`${API_BASE}/schedule/config`)
     ])
     const sData = await sRes.json()
     schedules.value = sData.data || []
@@ -151,7 +152,7 @@ async function loadAll() {
 }
 
 async function addDoctor() {
-  const res = await fetch('http://localhost:7000/schedule/add', {
+  const res = await fetch(`${API_BASE}/schedule/add`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${props.token}` },
     body: JSON.stringify(newDoc)
@@ -169,7 +170,7 @@ async function addDoctor() {
 async function book(scheduleId) {
   bookingId.value = scheduleId; statusMsg.value = ''
   try {
-    const res = await fetch(`http://localhost:7000/appointment/book/${props.patient.id}/${scheduleId}`, {
+    const res = await fetch(`${API_BASE}/appointment/book/${props.patient.id}/${scheduleId}`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${props.token}` }
     })

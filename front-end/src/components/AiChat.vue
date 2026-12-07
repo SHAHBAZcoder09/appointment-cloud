@@ -45,7 +45,7 @@
         </div>
 
         <form class="chat-input" @submit.prevent="sendMessage">
-          <input v-model="draft" placeholder="Describe your symptoms..." :disabled="sending" />
+          <input v-model="draft" aria-label="Describe your symptoms" placeholder="Describe your symptoms..." :disabled="sending" />
           <button type="submit" :disabled="sending || !draft.trim()" aria-label="Send">→</button>
         </form>
       </section>
@@ -70,6 +70,7 @@
 <script setup>
 import { ref, watch, nextTick, onMounted } from 'vue'
 import { lang } from '../i18n'
+import { API_BASE } from '../../../shared/api.js'
 
 const props = defineProps({ token: { type: String, default: '' } })
 const STORAGE_KEY = 'n4_ai_chat_v1'
@@ -135,7 +136,7 @@ async function sendMessage() {
   scrollToEnd()
 
   try {
-    const res = await fetch('http://localhost:7000/appointment/ai/recommend', {
+    const res = await fetch(`${API_BASE}/appointment/ai/recommend`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -268,7 +269,7 @@ onMounted(scrollToEnd)
   border-radius: 999px;
 }
 .chat-clear:hover, .chat-close:hover { color: #fff; background: rgba(255,255,255,0.10); }
-.chat-close { font-size: 20px; line-height: 1; width: 30px; height: 30px; }
+.chat-close { font-size: 20px; line-height: 1; width: 36px; height: 36px; }
 
 .chat-log {
   flex: 1;

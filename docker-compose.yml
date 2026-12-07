@@ -57,7 +57,7 @@ services:
       - maven-cache:/root/.m2
     env_file: .env
     ports:
-      - "8071:8071"
+      - "127.0.0.1:8071:8071"
     command: sh -c "mvn -pl service-patient spring-boot:run"
     depends_on:
       build:
@@ -83,7 +83,7 @@ services:
       - maven-cache:/root/.m2
     env_file: .env
     ports:
-      - "8072:8072"
+      - "127.0.0.1:8072:8072"
     command: sh -c "mvn -pl service-patient spring-boot:run -Dspring-boot.run.arguments=--server.port=8072"
     depends_on:
       build:
@@ -105,7 +105,7 @@ services:
       - maven-cache:/root/.m2
     env_file: .env
     ports:
-      - "8081:8081"
+      - "127.0.0.1:8081:8081"
     command: sh -c "mvn -pl service-schedule spring-boot:run"
     depends_on:
       build:
@@ -125,7 +125,7 @@ services:
       - maven-cache:/root/.m2
     env_file: .env
     ports:
-      - "8091:8091"
+      - "127.0.0.1:8091:8091"
     command: sh -c "mvn -pl service-appointment spring-boot:run"
     depends_on:
       build:
@@ -145,7 +145,7 @@ services:
       - maven-cache:/root/.m2
     env_file: .env
     ports:
-      - "8092:8092"
+      - "127.0.0.1:8092:8092"
     command: sh -c "mvn -pl service-pharmacy spring-boot:run"
     depends_on:
       build:

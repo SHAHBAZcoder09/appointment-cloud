@@ -2,6 +2,7 @@ package com.appointment.pharmacy.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
 import com.appointment.common.entity.Result;
+import com.appointment.common.exception.BizException;
 import com.appointment.pharmacy.dto.OrderRequest;
 import com.appointment.pharmacy.dto.PrescriptionRequest;
 import com.appointment.pharmacy.entity.Medicine;
@@ -90,22 +91,48 @@ public class PharmacyController {
     }
 
     @GetMapping("/prescriptions/{patientId}")
-    public Result<List<Prescription>> patientPrescriptions(@PathVariable Integer patientId) {
+    public Result<List<Prescription>> patientPrescriptions(@PathVariable Integer patientId,
+                                                           @RequestHeader(value = "X-User-Id", required = false) String userId,
+                                                           @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (!isStaff(role) && !(isPatient(role) && String.valueOf(patientId).equals(userId))) {
+            return Result.fail(403, "You can only view your own prescriptions");
+        }
         return Result.ok(pharmacyService.listPrescriptions(patientId));
     }
 
     @PostMapping("/order")
     @SentinelResource(value = "createOrder", fallback = "orderFallback")
-    public Result<PharmacyOrder> order(@RequestBody OrderRequest request) {
+    public Result<PharmacyOrder> order(@RequestBody OrderRequest request,
+                                       @RequestHeader(value = "X-User-Id", required = false) String userId,
+                                       @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (request == null || request.getPrescriptionId() == null) {
+            return Result.fail(400, "Prescription is required");
+        }
+        Prescription prescription = pharmacyService.findPrescription(request.getPrescriptionId());
+        if (prescription == null) {
+            return Result.fail(404, "Prescription not found");
+        }
+        if (!isAdmin(role) && !(isPatient(role)
+                && String.valueOf(prescription.getPatientId()).equals(userId))) {
+            return Result.fail(403, "You can only order your own prescription");
+        }
         return Result.ok(pharmacyService.createOrder(request));
     }
 
-    public Result<PharmacyOrder> orderFallback(OrderRequest request, Throwable ex) {
+    public Result<PharmacyOrder> orderFallback(OrderRequest request, String userId, String role, Throwable ex) {
+        if (ex instanceof BizException biz) {
+            return Result.fail(biz.getCode(), biz.getMessage());
+        }
         return Result.fail(429, "Pharmacy is busy. Please try again in a moment.");
     }
 
     @GetMapping("/orders/{patientId}")
-    public Result<List<PharmacyOrder>> patientOrders(@PathVariable Integer patientId) {
+    public Result<List<PharmacyOrder>> patientOrders(@PathVariable Integer patientId,
+                                                     @RequestHeader(value = "X-User-Id", required = false) String userId,
+                                                     @RequestHeader(value = "X-User-Role", required = false) String role) {
+        if (!isStaff(role) && !(isPatient(role) && String.valueOf(patientId).equals(userId))) {
+            return Result.fail(403, "You can only view your own orders");
+        }
         return Result.ok(pharmacyService.listOrders(patientId));
     }
 
@@ -120,5 +147,17 @@ public class PharmacyController {
     public Result<PharmacyOrder> updateStatus(@PathVariable Integer id,
                                              @RequestParam("value") String value) {
         return Result.ok(pharmacyService.updateOrderStatus(id, value));
+    }
+
+    private static boolean isAdmin(String role) {
+        return "ADMIN".equalsIgnoreCase(role);
+    }
+
+    private static boolean isStaff(String role) {
+        return "ADMIN".equalsIgnoreCase(role) || "PHARMACIST".equalsIgnoreCase(role);
+    }
+
+    private static boolean isPatient(String role) {
+        return "PATIENT".equalsIgnoreCase(role);
     }
 }

@@ -45,17 +45,17 @@ const visible = ref(false)
 }
 .password-field input {
   width: 100%;
-  padding-right: 46px;
+  padding-right: 50px;
 }
 .password-eye {
   position: absolute;
   top: 50%;
-  right: 6px;
+  right: 2px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0;
   border: 0;
   border-radius: 9px;

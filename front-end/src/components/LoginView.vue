@@ -95,6 +95,7 @@
 import { ref, reactive, computed } from 'vue'
 import { words } from '../i18n'
 import PasswordField from '../../../shared/PasswordField.vue'
+import { API_BASE } from '../../../shared/api.js'
 
 const emit = defineEmits(['logged-in'])
 const isRegister = ref(false)
@@ -140,7 +141,7 @@ const deepStyle = computed(() => ({ transform: `translate3d(${mx.value * 16}px, 
 async function login() {
   loading.value = true; msg.value = ''
   try {
-    const res = await fetch('http://localhost:7000/patient/login', {
+    const res = await fetch(`${API_BASE}/patient/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: username.value, password: password.value })
@@ -173,7 +174,7 @@ async function register() {
   }
   loading.value = true; msg.value = ''
   try {
-    const res = await fetch('http://localhost:7000/patient/register', {
+    const res = await fetch(`${API_BASE}/patient/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(reg)

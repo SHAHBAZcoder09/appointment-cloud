@@ -21,15 +21,15 @@
       <button class="btn-outline pharm-refresh" @click="loadAll(false)">Refresh</button>
     </div>
 
-    <p v-if="message" class="auth-msg err">{{ message }}</p>
+    <p v-if="message" :class="['auth-msg', messageError ? 'err' : 'ok']">{{ message }}</p>
 
     <div v-if="section === 'medicines'">
       <form class="add-grid" @submit.prevent="addMedicine">
-        <input v-model="newMed.name" placeholder="Medicine name" required />
-        <input v-model="newMed.category" placeholder="Category" required />
-        <input v-model="newMed.unit" placeholder="Unit (tablet)" required />
-        <input v-model.number="newMed.price" type="number" step="0.01" min="0.01" placeholder="Price" required />
-        <input v-model.number="newMed.stock" type="number" min="0" placeholder="Stock" required />
+        <input v-model="newMed.name" aria-label="Medicine name" placeholder="Medicine name" required />
+        <input v-model="newMed.category" aria-label="Category" placeholder="Category" required />
+        <input v-model="newMed.unit" aria-label="Unit" placeholder="Unit (tablet)" required />
+        <input v-model.number="newMed.price" aria-label="Price" type="number" step="0.01" min="0.01" placeholder="Price" required />
+        <input v-model.number="newMed.stock" aria-label="Stock" type="number" min="0" placeholder="Stock" required />
         <label class="pharm-check"><input v-model="newMed.prescriptionRequired" type="checkbox" /> Rx required</label>
         <button class="btn-orange" type="submit">+ Add medicine</button>
       </form>
@@ -38,11 +38,12 @@
         <div v-for="m in medicines" :key="m.id" class="doc-card med-card">
           <div class="med-top">
             <span class="pill-light">{{ m.category }}</span>
-            <b>¥{{ m.price }}</b>
+            <b>¥{{ formatMoney(m.price) }}</b>
           </div>
           <h3>{{ m.name }}</h3>
           <div class="med-meta">
-            Stock: <b :class="{ low: m.stock < 20 }">{{ m.stock }}</b> {{ m.unit }}
+            Stock: <b :class="{ low: availableStock(m) < 20 }">{{ availableStock(m) }}</b> {{ m.unit }}
+            <span v-if="m.reservedStock"> · {{ m.reservedStock }} reserved</span>
             <span v-if="m.prescriptionRequired"> · Rx</span>
           </div>
           <button class="btn-outline" @click="restock(m)">+10 stock</button>
@@ -69,7 +70,7 @@
             </div>
             <div v-if="p.rejectReason" class="muted">Reason: {{ p.rejectReason }}</div>
           </div>
-          <span class="muted">{{ p.createTime }}</span>
+          <span class="muted">{{ formatDateTime(p.createTime) }}</span>
         </div>
       </div>
       <div v-if="!prescriptions.length" class="empty-box">No prescriptions waiting.</div>
@@ -83,7 +84,7 @@
               <span class="mono-pill">{{ o.orderNo }}</span>
               <span :class="['status-pill', statusClass(o.status)]">{{ o.status }}</span>
             </div>
-            <div class="presc-title">{{ o.patientName }} · ¥{{ o.totalAmount }} · {{ o.pickupType }}</div>
+            <div class="presc-title">{{ o.patientName }} · ¥{{ formatMoney(o.totalAmount) }} · {{ o.pickupType }}</div>
             <div class="presc-items">
               <span v-for="i in o.items" :key="i.id">{{ i.medicineName }} ×{{ i.quantity }}</span>
             </div>
@@ -105,17 +106,20 @@ import { ref, reactive, computed, onMounted } from 'vue'
 import { lang } from '../i18n'
 import { useAutoRefresh } from '../../../shared/useAutoRefresh.js'
 import { formatDosage } from '../../../shared/dosage.js'
+import { createApi } from '../../../shared/api.js'
+import { formatDateTime, formatMoney } from '../../../shared/format.js'
 
 const props = defineProps({
   token: { type: String, default: '' }
 })
 
-const BASE = 'http://localhost:7000'
+const api = createApi(() => props.token)
 const section = ref('medicines')
 const medicines = ref([])
 const prescriptions = ref([])
 const orders = ref([])
 const message = ref('')
+const messageError = ref(false)
 
 const newMed = reactive({
   name: '',
@@ -126,25 +130,13 @@ const newMed = reactive({
   prescriptionRequired: false
 })
 
-const lowStock = computed(() => medicines.value.filter(m => m.stock < 20).length)
-
-async function api(path, options = {}) {
-  const res = await fetch(`${BASE}${path}`, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${props.token}`,
-      ...(options.headers || {})
-    }
-  })
-  const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.message || `HTTP ${res.status}`)
-  if (data.code && data.code !== 200) throw new Error(data.message || 'Request failed')
-  return data.data
-}
+const lowStock = computed(() => medicines.value.filter(m => availableStock(m) < 20).length)
 
 async function loadAll(silent = false) {
-  if (!silent) message.value = ''
+  if (!silent) {
+    message.value = ''
+    messageError.value = false
+  }
   try {
     const [meds, pres, ords] = await Promise.all([
       api('/pharmacy/medicines'),
@@ -155,7 +147,10 @@ async function loadAll(silent = false) {
     prescriptions.value = pres || []
     orders.value = ords || []
   } catch (e) {
-    if (!silent) message.value = e.message
+    if (!silent) {
+      message.value = e.message
+      messageError.value = true
+    }
   }
 }
 
@@ -163,11 +158,13 @@ async function addMedicine() {
   try {
     await api('/pharmacy/medicine/add', { method: 'POST', body: JSON.stringify(newMed) })
     message.value = ''
+    messageError.value = false
     newMed.name = ''
     newMed.price = null
     await loadAll()
   } catch (e) {
     message.value = e.message
+    messageError.value = true
   }
 }
 
@@ -177,16 +174,27 @@ async function restock(medicine) {
     await loadAll()
   } catch (e) {
     message.value = e.message
+    messageError.value = true
   }
 }
 
 async function setStatus(order, status) {
+  if (status === 'DISPENSED'
+      && !window.confirm('Dispense this order? Stock will be deducted and cannot be undone.')) return
+  if (status === 'CANCELLED'
+      && !window.confirm('Cancel this reservation and release stock?')) return
   try {
     await api(`/pharmacy/order/${order.id}/status?value=${status}`, { method: 'POST' })
     await loadAll()
+    messageError.value = false
   } catch (e) {
     message.value = e.message
+    messageError.value = true
   }
+}
+
+function availableStock(medicine) {
+  return Math.max(0, Number(medicine.stock || 0) - Number(medicine.reservedStock || 0))
 }
 
 function statusClass(status) {
