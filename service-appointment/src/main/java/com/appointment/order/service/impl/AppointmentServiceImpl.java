@@ -59,17 +59,20 @@ public class AppointmentServiceImpl extends ServiceImpl<AppointmentMapper, Appoi
         try {
             baseMapper.insert(apt);
         } catch (RuntimeException e) {
-            // Put the slot back when the booking cannot be saved.
-            try {
-                scheduleClient.release(scheduleId);
-            } catch (RuntimeException ignored) {
-            }
+            releaseQuotaQuietly(scheduleId);
             throw e;
         }
 
         apt.setPatient(patientRes.getData());
         apt.setSchedule(deductRes.getData());
         return apt;
+    }
+
+    private void releaseQuotaQuietly(Integer scheduleId) {
+        try {
+            scheduleClient.release(scheduleId);
+        } catch (RuntimeException ignored) {
+        }
     }
 
     @Override

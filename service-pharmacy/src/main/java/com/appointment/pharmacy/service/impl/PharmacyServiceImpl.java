@@ -20,6 +20,7 @@ import com.appointment.pharmacy.mapper.PrescriptionMapper;
 import com.appointment.pharmacy.service.IPharmacyService;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import feign.FeignException;
 import jakarta.annotation.Resource;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
@@ -108,7 +109,7 @@ public class PharmacyServiceImpl implements IPharmacyService {
         Result<Appointment> appointmentResult;
         try {
             appointmentResult = appointmentClient.findById(request.getAppointmentId());
-        } catch (Exception e) {
+        } catch (FeignException e) {
             throw new BizException(503, "Appointment service is unavailable");
         }
         Appointment appointment = appointmentResult != null ? appointmentResult.getData() : null;

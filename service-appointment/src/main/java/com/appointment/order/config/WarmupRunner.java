@@ -22,15 +22,14 @@ public class WarmupRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
+        warm(patientClient::findAll);
+        warm(scheduleClient::findAll);
+    }
+
+    private void warm(Runnable call) {
         try {
-            patientClient.findAll();
+            call.run();
         } catch (Exception ignored) {
-            // The service can still start if another service is briefly unavailable.
-        }
-        try {
-            scheduleClient.findAll();
-        } catch (Exception ignored) {
-            // Same here.
         }
     }
 }

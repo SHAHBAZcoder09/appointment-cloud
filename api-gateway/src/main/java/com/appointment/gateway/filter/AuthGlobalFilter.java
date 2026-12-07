@@ -1,5 +1,7 @@
 package com.appointment.gateway.filter;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -17,15 +19,16 @@ import reactor.core.publisher.Mono;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @Component
 public class AuthGlobalFilter implements GlobalFilter, Ordered {
 
-    @Value("${JWT_SECRET:appointment-cloud-secret-key-2026}")
+    private final ObjectMapper mapper = new ObjectMapper();
+
+    @Value("${JWT_SECRET}")
     private String secret;
 
     private static final List<String> WHITE_LIST = List.of(
@@ -57,22 +60,22 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         if (auth == null || !auth.startsWith("Bearer ")) {
             return unauthorized(exchange);
         }
-        String token = auth.substring(7);
-        if (!verifyToken(token)) {
+
+        JsonNode claims = verifiedClaims(auth.substring(7));
+        if (claims == null) {
             return unauthorized(exchange);
         }
 
-        String payload = payload(token);
-        String role = claimText(payload, "role");
-        String username = claimText(payload, "username");
-        String displayName = claimText(payload, "displayName");
-        String userId = claimNumber(payload, "userId");
+        String role = claims.path("role").asText("PATIENT");
+        String username = claims.path("username").asText("");
+        String displayName = claims.path("displayName").asText("");
+        String userId = claims.path("userId").asText("0");
         ServerHttpRequest mutated = request.mutate()
                 .headers(headers -> {
-                    headers.set("X-User-Id", userId == null ? "0" : userId);
-                    headers.set("X-Username", username == null ? "" : username);
-                    headers.set("X-Display-Name", displayName == null ? "" : displayName);
-                    headers.set("X-User-Role", role == null ? "PATIENT" : role);
+                    headers.set("X-User-Id", userId);
+                    headers.set("X-Username", username);
+                    headers.set("X-Display-Name", displayName);
+                    headers.set("X-User-Role", role);
                 })
                 .build();
         return chain.filter(exchange.mutate().request(mutated).build());
@@ -87,40 +90,25 @@ public class AuthGlobalFilter implements GlobalFilter, Ordered {
         return response.writeWith(Mono.just(buffer));
     }
 
-    private String payload(String token) {
+    private JsonNode verifiedClaims(String token) {
         try {
             String[] parts = token.split("\\.");
-            if (parts.length != 3) return "";
-            return new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
-        } catch (Exception e) {
-            return "";
-        }
-    }
+            if (parts.length != 3) return null;
 
-    private String claimText(String payload, String name) {
-        Matcher matcher = Pattern.compile("\"" + name + "\"\\s*:\\s*\"([^\"]*)\"").matcher(payload);
-        return matcher.find() ? matcher.group(1) : null;
-    }
-
-    private String claimNumber(String payload, String name) {
-        Matcher matcher = Pattern.compile("\"" + name + "\"\\s*:\\s*(\\d+)").matcher(payload);
-        return matcher.find() ? matcher.group(1) : null;
-    }
-
-    private boolean verifyToken(String token) {
-        try {
-            String[] parts = token.split("\\.");
-            if (parts.length != 3) return false;
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
             String expectedSig = Base64.getUrlEncoder().withoutPadding()
                     .encodeToString(mac.doFinal((parts[0] + "." + parts[1]).getBytes(StandardCharsets.UTF_8)));
-            if (!expectedSig.equals(parts[2])) return false;
+            if (!MessageDigest.isEqual(expectedSig.getBytes(StandardCharsets.UTF_8),
+                    parts[2].getBytes(StandardCharsets.UTF_8))) {
+                return null;
+            }
 
-            Matcher exp = Pattern.compile("\"exp\"\\s*:\\s*(\\d+)").matcher(payload(token));
-            return exp.find() && Long.parseLong(exp.group(1)) > System.currentTimeMillis();
+            JsonNode claims = mapper.readTree(Base64.getUrlDecoder().decode(parts[1]));
+            long exp = claims.path("exp").asLong(0);
+            return exp > System.currentTimeMillis() ? claims : null;
         } catch (Exception e) {
-            return false;
+            return null;
         }
     }
 

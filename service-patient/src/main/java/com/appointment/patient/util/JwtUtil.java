@@ -12,7 +12,7 @@ import java.util.Base64;
 public class JwtUtil {
     private final String secret;
 
-    public JwtUtil(@Value("${JWT_SECRET:appointment-cloud-secret-key-2026}") String secret) {
+    public JwtUtil(@Value("${JWT_SECRET}") String secret) {
         this.secret = secret;
     }
 
