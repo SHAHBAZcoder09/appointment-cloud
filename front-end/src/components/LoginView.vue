@@ -36,7 +36,7 @@
         </div>
         <div class="field">
           <label>Password</label>
-          <PasswordField v-model="password" placeholder="Enter your password" required />
+          <PasswordField v-model="password" placeholder="Enter your password" autocomplete="current-password" required />
         </div>
         <button :disabled="loading" type="submit" class="btn-orange btn-block">
           {{ loading ? 'Signing in...' : 'Sign In' }}
@@ -54,7 +54,7 @@
         </div>
         <div class="field">
           <label>Password</label>
-          <PasswordField v-model="reg.password" placeholder="Create a password" required />
+          <PasswordField v-model="reg.password" placeholder="Create a password" autocomplete="new-password" required />
           <div class="pw-meter">
             <div class="pw-bars">
               <span v-for="n in 5" :key="n" :class="{ on: passwordScore >= n, strong: passwordStrong }"></span>

@@ -56,7 +56,7 @@
             </div>
             <div class="field">
               <label>Password</label>
-              <PasswordField v-model="password" placeholder="Password" required />
+              <PasswordField v-model="password" placeholder="Password" autocomplete="current-password" required />
             </div>
             <button :disabled="loading" type="submit" class="btn-orange btn-block">{{ loading ? 'Verifying...' : 'Enter Console' }}</button>
           </form>
@@ -68,7 +68,7 @@
         <div class="hero-banner">
           <div class="banner-inner">
             <div>
-              <span class="pill-glass">Live Clinic Feed Â· TiDB Cloud</span>
+              <span class="pill-glass">Live Clinic Feed · TiDB Cloud</span>
               <h2>
                 <span v-for="(w, i) in words('All Patient')" :key="'ah1' + i" class="hover-word">{{ w }}</span><br />
                 <span><span v-for="(w, i) in words('Appointments.')" :key="'ah2' + i" class="hover-word">{{ w }}</span></span>
@@ -93,10 +93,10 @@
                 <span :class="['status-pill', b.status === 'CANCELLED' ? 'off' : 'ok']">{{ b.status }}</span>
               </div>
               <div style="font-weight:600;font-size:16px;">
-                Patient: {{ b.patient?.name || b.patientId }} â†’ {{ b.schedule?.doctorName }} ({{ b.schedule?.department }})
+                Patient: {{ b.patient?.name || b.patientId }} → {{ b.schedule?.doctorName }} ({{ b.schedule?.department }})
               </div>
               <div style="font-size:13px;color:rgba(255,255,255,0.78);margin-top:4px;">
-                {{ b.schedule?.scheduleDate }} Â· {{ b.schedule?.timeSlot }} Â· Fee: Â¥{{ b.schedule?.fee }}
+                {{ b.schedule?.scheduleDate }} · {{ b.schedule?.timeSlot }} · Fee: ¥{{ b.schedule?.fee }}
               </div>
             </div>
             <button v-if="b.status === 'BOOKED'" @click="cancelBooking(b.id)" class="btn-danger">Force Cancel</button>
@@ -131,7 +131,7 @@
           <input v-model="newDoc.scheduleDate" aria-label="Schedule date" placeholder="Date" required />
           <input v-model="newDoc.timeSlot" aria-label="Time slot" placeholder="Time Slot" required />
           <input v-model.number="newDoc.totalQuota" aria-label="Total slots" type="number" placeholder="Slots" required />
-          <input v-model.number="newDoc.fee" aria-label="Fee" type="number" placeholder="Fee (Â¥)" required />
+          <input v-model.number="newDoc.fee" aria-label="Fee" type="number" placeholder="Fee (¥)" required />
           <button type="submit" class="btn-orange">+ Add Doctor</button>
         </form>
         <p v-if="docMsg" style="color:#059669;font-weight:600;font-size:13px;">{{ docMsg }}</p>
@@ -140,10 +140,10 @@
           <div v-for="s in schedules" :key="s.id" class="doc-card">
             <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
               <span class="pill-light">{{ s.department }}</span>
-              <b>Â¥{{ s.fee }}</b>
+              <b>¥{{ s.fee }}</b>
             </div>
             <h3 style="margin:0 0 4px;">{{ s.doctorName }}</h3>
-            <div style="font-size:13px;color:rgba(255,255,255,0.78);margin-bottom:14px;">{{ s.scheduleDate }} Â· {{ s.timeSlot }}</div>
+            <div style="font-size:13px;color:rgba(255,255,255,0.78);margin-bottom:14px;">{{ s.scheduleDate }} · {{ s.timeSlot }}</div>
             <div style="font-size:12px;color:rgba(255,255,255,0.88);margin-bottom:6px;">Slots: <b>{{ s.availableQuota }} / {{ s.totalQuota }}</b></div>
             <div class="track"><div class="fill" :style="{ width: (s.availableQuota / s.totalQuota * 100) + '%' }"></div></div>
           </div>
@@ -200,7 +200,7 @@ const softStyle = computed(() => ({ transform: `translate3d(${mx.value * 6}px, $
 const mainStyle = computed(() => ({ transform: `translate3d(${mx.value * 12}px, ${my.value * 9}px, 0)` }))
 const deepStyle = computed(() => ({ transform: `translate3d(${mx.value * 16}px, ${my.value * 12}px, 0)` }))
 
-const doctorCount = ref('â€”')
+const doctorCount = ref('—')
 async function loadStats() {
   try {
     const res = await fetch(API_BASE + '/schedule/findAll')
@@ -211,7 +211,7 @@ async function loadStats() {
     const upcoming = (data.data || []).filter(s => String(s.scheduleDate) >= today)
     doctorCount.value = new Set(upcoming.map(s => s.doctorName)).size
   } catch {
-    doctorCount.value = 'â€”'
+    doctorCount.value = '—'
   }
 }
 
@@ -291,7 +291,7 @@ async function addDoctor() {
 async function testLB() {
   const res = await fetch(API_BASE + '/appointment/lb/port')
   const data = await res.json()
-  log(`LoadBalancer â†’ service-patient port ${data.data}`)
+  log(`LoadBalancer → service-patient port ${data.data}`)
 }
 async function testSentinelBurst() {
   const calls = [1, 2, 3, 4].map(() =>
@@ -300,22 +300,22 @@ async function testSentinelBurst() {
     }).then(r => r.json())
   )
   const results = await Promise.all(calls)
-  results.forEach((d, i) => log(`Sentinel Burst #${i + 1} â†’ code ${d.code}: ${d.message}`))
+  results.forEach((d, i) => log(`Sentinel Burst #${i + 1} → code ${d.code}: ${d.message}`))
 }
 async function testSentinelFallback() {
   const res = await fetch(API_BASE + '/appointment/degrade/true')
   const data = await res.json()
-  log(`Sentinel Fallback â†’ code ${data.code}: ${data.message}`)
+  log(`Sentinel Fallback → code ${data.code}: ${data.message}`)
 }
 async function testNacos() {
   const res = await fetch(API_BASE + '/schedule/config')
   const data = await res.json()
-  log(`Nacos Config â†’ open=${data.data.bookingOpen}, notice="${data.data.bookingNotice}"`)
+  log(`Nacos Config → open=${data.data.bookingOpen}, notice="${data.data.bookingNotice}"`)
 }
 async function testGateway() {
   const res = await fetch(API_BASE + '/appointment/findAll')
   const data = await res.json()
-  log(`Gateway (no JWT) â†’ HTTP ${res.status}: ${data.message}`)
+  log(`Gateway (no JWT) → HTTP ${res.status}: ${data.message}`)
 }
 </script>
 

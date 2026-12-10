@@ -100,19 +100,162 @@ TiDB Cloud stores the data. Redis only holds cache entries and can be flushed wi
 
 ## Running it locally
 
-You need Docker, a TiDB Cloud database, and a `.env` file.
+You need Docker Desktop, a database the services can reach, and a `.env` file. There are two ways to get the project, and they behave differently.
 
-1. Copy `.env.example` to `.env` and replace the placeholder values with your database values. Set `JWT_SECRET` to a long random string. `DEEPSEEK_API_KEY` is optional; without it, the AI endpoint falls back to the rule-based message.
-2. Create the `appointment_db` database and run `db/init.sql` against it with a MySQL-compatible client. The seed creates the demo accounts, schedules, appointments, medicines, and one prescription.
+| | Way 1: a folder from me | Way 2: the repo from GitHub |
+| --- | --- | --- |
+| Where it comes from | USB drive, external disk, or a direct copy | `git clone` |
+| `offline/` folder | Included | Not included (Git ignores it) |
+| Docker images | Loaded from `offline/n4-images.tar` | Pulled from Docker Hub |
+| Java and npm packages | Restored from `offline/*.tgz` | Downloaded from Maven Central and npm |
+| Downloads during setup | None, apart from Docker Desktop | About 1 GB or more, in many files |
+| Works if the laptop must stay under 20 MB per download | Yes | No |
+
+Use Way 1 if the laptop has a slow link, a data cap, or a rule against large downloads. Use Way 2 only if it has a normal internet connection and disk space.
+
+### Step 0: both ways
+
+1. Install Docker Desktop and start it. On Windows keep the Linux containers mode. Docker Desktop is the one large download in this setup, about 500 MB, and it is required either way.
+2. Get `.env`. Ask me for the real file, or copy `.env.example` to `.env` and fill these keys:
+
+   | Key | What to put there |
+   | --- | --- |
+   | `TIDB_URL` | JDBC URL of the TiDB/MySQL database |
+   | `TIDB_USERNAME`, `TIDB_PASSWORD` | Database login |
+   | `JWT_SECRET` | A long random string |
+   | `NACOS_ADDR`, `SENTINEL_DASHBOARD` | Keep the defaults unless you changed them |
+   | `REDIS_HOST`, `REDIS_PORT` | Keep `redis` and `6379` inside Compose |
+   | `DEEPSEEK_API_KEY` | Optional; empty uses the rule-based fallback |
+
+   `.env` goes next to `docker-compose.yml`. It is ignored by Git, so a GitHub clone never contains it.
+3. Make sure the database is reachable. Either use my TiDB Cloud cluster and ask me to allow your public IP, or create your own TiDB/MySQL database, make an `appointment_db` database, and run `db/init.sql` in it. That script creates the tables and the demo data. The offline images do not make the database local: the services still need Wi-Fi to reach TiDB Cloud, unless you point `TIDB_URL` at a local MySQL/TiDB.
+4. Free these ports: `5173`, `5174`, `5175`, `5176`, `7000`, `8848`, `8858`, `6379`. Port `6379` often conflicts with a local Redis.
+5. Keep at least 4 GB of free disk for Docker images and build output.
+
+### Way 1: you received the folder from me
+
+The folder already contains `.env`, the Docker images, the Maven cache, and the four portal dependency bundles. Nothing below is downloaded from the internet.
+
+| File in `offline/` | Size | Used for |
+| --- | --- | --- |
+| `n4-images.tar` | about 711 MB | `maven`, `node`, `nacos`, `redis`, `sentinel` images |
+| `maven-cache.tgz` | about 98 MB | Java dependencies for the build |
+| `front-node-modules.tgz` | about 11 MB | patient portal `node_modules` |
+| `admin-node-modules.tgz` | about 10 MB | admin portal |
+| `doctor-node-modules.tgz` | about 10 MB | doctor portal |
+| `pharmacist-node-modules.tgz` | about 14 MB | pharmacist portal |
+
+1. Copy the **whole** folder, including `offline/`, to the laptop. For example `E:\project\clouddemo\appointment-cloud`.
+2. Open PowerShell in that folder and load the images once:
+
+   ```powershell
+   docker load -i offline\n4-images.tar
+   ```
+
+   **Good:** the output lists the `maven`, `node`, `nacos`, `redis`, and `sentinel` images. Loading can take a few minutes.
+
+   **If the file is missing:** you copied only the source. Copy `offline/` too, or use Way 2.
+
+   **If it says `no space left on device`:** free at least 3 GB on the Docker disk and run it again.
+
+   **If it says an image already exists:** that is fine, Docker keeps the existing one.
+
+   **If it stops with `unexpected EOF` or a checksum error:** the copied tar is incomplete. Copy `offline/n4-images.tar` again, then rerun the command.
+
+   **If you started `docker compose up -d` before this step:** it will try to pull the images from Docker Hub. Run `docker compose down`, then load the tar as above and start again.
+
+3. Start the stack:
+
+   ```powershell
+   docker compose up -d
+   ```
+
+4. Wait 1 to 2 minutes, then check:
+
+   ```powershell
+   docker compose ps
+   ```
+
+   **Good:** the gateway, Nacos, Redis, Sentinel, the five services, and the four portals show `Up`. `appointment-build` shows `Exited (0)`. That is correct: it is a one-time Maven build, not a server.
+
+   **If `appointment-build` shows `Exited (1)`:** the build failed. Run `docker compose logs build --tail=80` and read the first error.
+
+   **If a portal shows `Restarting (127)` or keeps restarting:** the copied `node_modules` folder is incomplete, so the container skips the restore. Delete the four folders and start again:
+
+   ```powershell
+   docker compose down
+   Remove-Item -Recurse -Force front-end\node_modules
+   Remove-Item -Recurse -Force admin-portal\node_modules
+   Remove-Item -Recurse -Force doctor-portal\node_modules
+   Remove-Item -Recurse -Force pharmacist-portal\node_modules
+   docker compose up -d
+   ```
+
+   On macOS or Linux use `rm -rf` instead of `Remove-Item`. Docker will unpack the bundles from `offline/`, so no download is needed.
+
+5. Open the four portal addresses in the table above. **Good:** each one shows a login page and you can sign in with a demo account.
+
+   **If the page loads but signing in says network error:** the backend is still starting or the database is unreachable. Wait one minute, then run `docker compose logs gateway patient --tail=60`.
+
+   **If the log says `Access denied` or `connection timed out` for TiDB:** check `TIDB_*` in `.env`, the laptop's internet, and the IP allowlist on the TiDB side.
+
+### Way 2: you cloned the repository
+
+The repo has no `.env` and no `offline/`. Docker pulls the base images, Maven downloads the Java dependencies, and every portal runs `npm install`.
+
+> This downloads about 1 GB or more in total. Individual Docker layers and npm packages can be small, but several image layers are far larger than 20 MB. If the laptop must not download any file over 20 MB, Way 2 cannot satisfy that rule. Use Way 1.
+
+1. Clone and enter the folder:
+
+   ```bash
+   git clone <repository-url> appointment-cloud
+   cd appointment-cloud
+   ```
+
+2. Create `.env` from `.env.example` and fill in the values from Step 0. The demo accounts only exist after `db/init.sql` has run on the database in `.env`.
 3. Start the stack:
 
    ```bash
    docker compose up -d
    ```
 
-4. Wait for the gateway, Nacos, Redis, the services, and the four portals to come up. Then open the portal addresses above.
+4. Check `docker compose ps` and `docker compose logs build --tail=80`.
 
-The one-shot `build` service runs `mvn install` and skips tests. The portal containers serve Vite in development mode. To stop everything, run `docker compose down`.
+   **Good:** same result as Way 1: the running services show `Up`, and the build shows `Exited (0)`.
+
+   **If the image pull is interrupted:** run `docker compose up -d` again. Docker continues from the layers it already has.
+
+   **If the Maven build fails on a dependency:** the build container could not reach Maven Central. Run `docker compose run --rm build` to retry. The `maven-cache` volume keeps the finished downloads.
+
+   **If a portal shows `Restarting (127)`:** `npm install` did not finish. Delete that portal's `node_modules` and run `docker compose up -d` again; it will reinstall from npm.
+
+   **If a portal is `Up` but shows a blank page:** run `docker compose logs frontend --tail=60`; a failed install usually appears there.
+
+### If something is still wrong
+
+Use these commands before changing anything:
+
+```powershell
+docker compose ps
+docker compose logs build --tail=80
+docker compose logs gateway --tail=80
+docker compose logs frontend --tail=60
+```
+
+| What you see | Likely cause | What to try |
+| --- | --- | --- |
+| `appointment-build` `Exited (0)` | Normal | Nothing; the build finished |
+| `Exited (1)` | Compile error or missing dependency | Read the first error in `docker compose logs build` |
+| Portal `Restarting (127)` | Incomplete `node_modules` | Delete that portal's `node_modules`, then `docker compose up -d` |
+| `port is already allocated` | Another program uses a host port | Stop it, or change the left side of the port mapping in `docker-compose.yml` |
+| Gateway `Up`, portals answer, sign-in fails | Database unreachable or seed missing | Check `.env`, the TiDB IP allowlist, and run `db/init.sql` |
+| Nacos stays unhealthy | First start is slow or low memory | Wait 60 seconds; if it stays unhealthy, `docker compose restart nacos` |
+| `docker load` out of space | Docker disk full | `docker system prune` and free 3 GB, then load again |
+| Everything was working yesterday | Old containers or cache | `docker compose down` then `docker compose up -d` |
+
+To stop the stack, run `docker compose down`. To start it again later, run `docker compose up -d`; the images and caches stay on disk, so Way 1 does not need `docker load` again.
+
+The one-shot `build` service runs `mvn install` and skips tests. The portal containers serve Vite in development mode.
 
 If the schema changes, flush the Redis cache before testing again so old serialized objects are not reused.
 

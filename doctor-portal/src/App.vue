@@ -55,7 +55,7 @@
               </div>
               <div class="field">
                 <label>Password</label>
-                <PasswordField v-model="password" placeholder="Password" required />
+                <PasswordField v-model="password" placeholder="Password" autocomplete="current-password" required />
               </div>
               <button :disabled="loading" type="submit" class="btn-orange btn-block">{{ loading ? 'Signing in...' : 'Sign In' }}</button>
             </form>

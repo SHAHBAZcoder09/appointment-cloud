@@ -11,7 +11,8 @@
       class="password-eye"
       :aria-label="visible ? 'Hide password' : 'Show password'"
       :title="visible ? 'Hide password' : 'Show password'"
-      @click="visible = !visible"
+      @pointerdown.prevent="toggle"
+      @click="onClick"
     >
       <svg v-if="!visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 3l18 18" />
@@ -36,6 +37,15 @@ defineProps({
 })
 defineEmits(['update:modelValue'])
 const visible = ref(false)
+
+function toggle() {
+  visible.value = !visible.value
+}
+
+// pointerdown handles mouse/touch; click with detail 0 is keyboard activation
+function onClick(event) {
+  if (event.detail === 0) toggle()
+}
 </script>
 
 <style scoped>
