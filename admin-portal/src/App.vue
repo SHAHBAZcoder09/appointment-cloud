@@ -161,7 +161,7 @@
           <p class="hero-sub">Verify Gateway, LoadBalancer, Sentinel Rate Limiter (429), Sentinel Fallback (503), and Nacos Config.</p>
 
           <div class="gov-grid">
-            <button @click="testLB" class="gov-card"><b>1. LoadBalancer</b><span>Alternate 8071 / 8072</span></button>
+            <button @click="testLB" class="gov-card"><b>1. LoadBalancer</b><span>Random 8071 / 8072</span></button>
             <button @click="testSentinelBurst" class="gov-card"><b>2. Sentinel Burst (429)</b><span>Send 4 rapid calls (limit 2/s)</span></button>
             <button @click="testSentinelFallback" class="gov-card"><b>3. Sentinel Fallback</b><span>Trigger 503 degrade</span></button>
             <button @click="testNacos" class="gov-card"><b>4. Nacos Config</b><span>Read @RefreshScope state</span></button>

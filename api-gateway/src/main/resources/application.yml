@@ -12,6 +12,14 @@ spring:
     nacos:
       discovery:
         server-addr: ${NACOS_ADDR:nacos:8848}
+    sentinel:
+      transport:
+        dashboard: ${SENTINEL_DASHBOARD:sentinel:8858}
+      scg:
+        fallback:
+          mode: response
+          response-status: 429
+          response-body: '{"code":429,"message":"Too many requests. Please try again."}'
     gateway:
       default-filters:
         - DedupeResponseHeader=Access-Control-Allow-Credentials Access-Control-Allow-Origin
@@ -31,10 +39,29 @@ spring:
       globalcors:
         cors-configurations:
           '[/**]':
-            allowedOriginPatterns: "*"
-            allowedMethods: "*"
-            allowedHeaders: "*"
+            allowedOrigins:
+              - "http://localhost:5173"
+              - "http://localhost:5174"
+              - "http://localhost:5175"
+              - "http://localhost:5176"
+              - "http://127.0.0.1:5173"
+              - "http://127.0.0.1:5174"
+              - "http://127.0.0.1:5175"
+              - "http://127.0.0.1:5176"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - Authorization
+              - Content-Type
+              - Accept
+              - Origin
+              - X-Requested-With
             allowCredentials: true
+            maxAge: 3600
       routes:
         - id: service-patient-login
           uri: lb://service-patient
@@ -62,6 +89,21 @@ spring:
           uri: lb://service-schedule
           predicates:
             - Path=/schedule/**
+        - id: rate-limit-demo
+          uri: lb://service-schedule
+          predicates:
+            - Path=/limited/schedule/findAll
+            - Method=GET
+          filters:
+            - StripPrefix=1
+        - id: age-demo
+          uri: lb://service-schedule
+          predicates:
+            - Path=/age/schedule/findAll
+            - Method=GET
+            - Age=18,60
+          filters:
+            - StripPrefix=1
         - id: service-appointment
           uri: lb://service-appointment
           predicates:

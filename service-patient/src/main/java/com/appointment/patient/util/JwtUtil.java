@@ -15,17 +15,28 @@ import java.util.Map;
 public class JwtUtil {
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private final String secret;
+    private final String issuer;
+    private final String audience;
 
-    public JwtUtil(@Value("${JWT_SECRET}") String secret) {
+    public JwtUtil(@Value("${JWT_SECRET}") String secret,
+                   @Value("${JWT_ISSUER:appointment-cloud}") String issuer,
+                   @Value("${JWT_AUDIENCE:appointment-portals}") String audience) {
         this.secret = secret;
+        this.issuer = issuer;
+        this.audience = audience;
     }
 
     public String createToken(Integer userId, String username, String role, String displayName) {
-        long exp = System.currentTimeMillis() + 86400_000L;
+        long now = System.currentTimeMillis();
+        long exp = now + 86400_000L;
         String header = b64("{\"alg\":\"HS256\",\"typ\":\"JWT\"}");
         String safeRole = role == null || role.isBlank() ? "PATIENT" : role;
         String safeName = displayName == null ? username : displayName;
         Map<String, Object> claims = new LinkedHashMap<>();
+        claims.put("iss", issuer);
+        claims.put("aud", audience);
+        claims.put("iat", now);
+        claims.put("nbf", now);
         claims.put("userId", userId);
         claims.put("username", username);
         claims.put("role", safeRole);

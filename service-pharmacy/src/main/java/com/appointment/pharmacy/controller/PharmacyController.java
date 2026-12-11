@@ -1,6 +1,7 @@
 package com.appointment.pharmacy.controller;
 
 import com.alibaba.csp.sentinel.annotation.SentinelResource;
+import com.alibaba.csp.sentinel.slots.block.BlockException;
 import com.appointment.common.entity.Result;
 import com.appointment.common.exception.BizException;
 import com.appointment.pharmacy.dto.OrderRequest;
@@ -101,7 +102,7 @@ public class PharmacyController {
     }
 
     @PostMapping("/order")
-    @SentinelResource(value = "createOrder", fallback = "orderFallback")
+    @SentinelResource(value = "createOrder", blockHandler = "orderBlockHandler", fallback = "orderFallback")
     public Result<PharmacyOrder> order(@RequestBody OrderRequest request,
                                        @RequestHeader(value = "X-User-Id", required = false) String userId,
                                        @RequestHeader(value = "X-User-Role", required = false) String role) {
@@ -117,6 +118,10 @@ public class PharmacyController {
             return Result.fail(403, "You can only order your own prescription");
         }
         return Result.ok(pharmacyService.createOrder(request));
+    }
+
+    public Result<PharmacyOrder> orderBlockHandler(OrderRequest request, String userId, String role, BlockException ex) {
+        return Result.fail(429, "Pharmacy is busy. Please try again in a moment.");
     }
 
     public Result<PharmacyOrder> orderFallback(OrderRequest request, String userId, String role, Throwable ex) {

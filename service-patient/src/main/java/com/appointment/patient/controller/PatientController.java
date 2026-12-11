@@ -7,6 +7,9 @@ import com.appointment.patient.util.JwtUtil;
 import com.appointment.patient.util.PasswordUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,6 +21,8 @@ import java.util.Map;
 @RequestMapping("/patient")
 public class PatientController {
 
+    private static final Logger AUDIT = LoggerFactory.getLogger("AUDIT");
+
     @Resource
     private IPatientService patientService;
 
@@ -25,11 +30,12 @@ public class PatientController {
     private JwtUtil jwtUtil;
 
     @PostMapping("/login")
-    public Result<Object> login(@RequestBody Map<String, String> body) {
+    public Result<Object> login(@RequestBody Map<String, String> body, HttpServletRequest request) {
         String username = body.get("username");
         String password = body.get("password");
         Patient p = patientService.findByUsername(username);
         if (p == null || !PasswordUtil.matches(password, p.getPassword())) {
+            AUDIT.info("event=login result=failure username={} ip={}", username, clientIp(request));
             return Result.fail(401, "Invalid username or password");
         }
         if (PasswordUtil.needsUpgrade(p.getPassword())) {
@@ -37,6 +43,8 @@ public class PatientController {
             patientService.updateById(p);
         }
         String token = jwtUtil.createToken(p.getId(), p.getUsername(), p.getRole(), p.getName());
+        AUDIT.info("event=login result=success username={} userId={} role={} ip={}",
+                p.getUsername(), p.getId(), p.getRole(), clientIp(request));
         p.setPassword(null);
         Map<String, Object> res = new HashMap<>();
         res.put("token", token);
@@ -89,5 +97,13 @@ public class PatientController {
     @GetMapping("/port")
     public Result<Integer> port(@Value("${server.port}") int port) {
         return Result.ok(port);
+    }
+
+    private static String clientIp(HttpServletRequest request) {
+        String ip = request.getHeader("X-Client-IP");
+        if (ip == null || ip.isBlank()) {
+            ip = request.getRemoteAddr();
+        }
+        return ip == null ? "unknown" : ip;
     }
 }

@@ -35,10 +35,6 @@ spring:
     redis:
       host: ${REDIS_HOST:redis}
       port: ${REDIS_PORT:6379}
-  cache:
-    type: redis
-    redis:
-      time-to-live: 3600000
   cloud:
     nacos:
       discovery:
@@ -46,3 +42,7 @@ spring:
     sentinel:
       transport:
         dashboard: ${SENTINEL_DASHBOARD:sentinel:8858}
+
+clinic:
+  cache:
+    type: ${CACHE_TYPE:simple}

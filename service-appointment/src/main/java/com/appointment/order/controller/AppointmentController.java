@@ -8,9 +8,16 @@ import com.appointment.common.exception.BizException;
 import com.appointment.order.client.PatientClient;
 import com.appointment.order.service.IAppointmentService;
 import jakarta.annotation.Resource;
+import org.springframework.cloud.client.ServiceInstance;
+import org.springframework.cloud.client.discovery.DiscoveryClient;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
 @RestController
 @RequestMapping("/appointment")
@@ -21,6 +28,12 @@ public class AppointmentController {
 
     @Resource
     private PatientClient patientClient;
+
+    @Resource
+    private RestTemplate restTemplate;
+
+    @Resource
+    private DiscoveryClient discoveryClient;
 
     @RequestMapping(value = "/book/{patientId}/{scheduleId}", method = {RequestMethod.GET, RequestMethod.POST})
     @SentinelResource(value = "bookAppointment", blockHandler = "bookBlockHandler", fallback = "bookFallback")
@@ -117,13 +130,52 @@ public class AppointmentController {
         return patientClient.getPort();
     }
 
+    @GetMapping("/demo/rest/{patientId}")
+    public Result<?> restDemo(@PathVariable Integer patientId) {
+        return restTemplate.getForObject(
+                "http://service-patient/patient/find/" + patientId, Result.class);
+    }
+
+    @GetMapping("/demo/instances")
+    public Result<List<Map<String, Object>>> instancesDemo() {
+        List<Map<String, Object>> instances = new ArrayList<>();
+        for (ServiceInstance instance : discoveryClient.getInstances("service-patient")) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("host", instance.getHost());
+            item.put("port", instance.getPort());
+            item.put("uri", instance.getUri().toString());
+            instances.add(item);
+        }
+        return Result.ok(instances);
+    }
+
+    @GetMapping("/demo/manual/{patientId}")
+    public Result<Object> manualDemo(@PathVariable Integer patientId) {
+        List<ServiceInstance> instances = discoveryClient.getInstances("service-patient");
+        if (instances.isEmpty()) {
+            return Result.fail(503, "No service-patient instances available");
+        }
+        ServiceInstance instance = instances.get(new Random().nextInt(instances.size()));
+        Result<?> response = new RestTemplate().getForObject(
+                instance.getUri() + "/patient/find/" + patientId, Result.class);
+
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("instance", instance.getHost() + ":" + instance.getPort());
+        data.put("response", response);
+        return Result.ok(data);
+    }
+
     @GetMapping("/degrade/{fail}")
-    @SentinelResource(value = "degradeDemo", fallback = "degradeFallback")
+    @SentinelResource(value = "degradeDemo", blockHandler = "degradeBlockHandler", fallback = "degradeFallback")
     public Result<String> degrade(@PathVariable Boolean fail) {
         if (Boolean.TRUE.equals(fail)) {
             throw new RuntimeException("Simulated downstream error");
         }
         return Result.ok("Service is healthy");
+    }
+
+    public Result<String> degradeBlockHandler(Boolean fail, BlockException ex) {
+        return Result.fail(503, "Circuit open: downstream is unhealthy. Try again later.");
     }
 
     public Result<String> degradeFallback(Boolean fail, Throwable ex) {

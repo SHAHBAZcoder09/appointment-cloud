@@ -36,10 +36,6 @@ spring:
     redis:
       host: ${REDIS_HOST:redis}
       port: ${REDIS_PORT:6379}
-  cache:
-    type: redis
-    redis:
-      time-to-live: 3600000
   cloud:
     nacos:
       discovery:
@@ -47,3 +43,7 @@ spring:
       config:
         server-addr: ${NACOS_ADDR:nacos:8848}
         file-extension: yml
+
+clinic:
+  cache:
+    type: ${CACHE_TYPE:simple}

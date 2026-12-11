@@ -27,7 +27,6 @@ public class PatientServiceImpl extends ServiceImpl<PatientMapper, Patient> impl
     }
 
     @Override
-    @Cacheable(value = "login", key = "#p0 == null ? '' : #p0.trim().toLowerCase()", unless = "#result == null")
     public Patient findByUsername(String username) {
         String normalized = username == null ? "" : username.trim().toLowerCase(java.util.Locale.ROOT);
         if (normalized.isEmpty()) return null;
@@ -36,13 +35,13 @@ public class PatientServiceImpl extends ServiceImpl<PatientMapper, Patient> impl
     }
 
     @Override
-    @CacheEvict(value = {"patient", "patients", "login"}, allEntries = true)
+    @CacheEvict(value = {"patient", "patients"}, allEntries = true)
     public boolean save(Patient entity) {
         return super.save(entity);
     }
 
     @Override
-    @CacheEvict(value = {"patient", "patients", "login"}, allEntries = true)
+    @CacheEvict(value = {"patient", "patients"}, allEntries = true)
     public boolean updateById(Patient entity) {
         return super.updateById(entity);
     }
