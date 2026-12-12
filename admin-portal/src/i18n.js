@@ -1,6 +1,8 @@
 import { createI18n } from '../../shared/i18n-core.js'
+import { publicDict } from '../../shared/public-i18n.js'
 
 const dict = {
+  ...publicDict,
   'N4 Admin Console': 'N4 管理控制台',
   'All Bookings': '全部预约',
   'Specialists': '专家管理',
@@ -220,6 +222,12 @@ const dict = {
   'Dispensed': '已发药',
   'Approve': '通过',
   'Reject': '拒绝',
+  'Reject prescription': '拒绝处方',
+  'Tell the doctor what needs clarification. The reason is shown in the doctor and patient views.':
+    '告诉医生需要澄清什么。原因会显示在医生和患者视图中。',
+  'Explain what needs to change...': '说明需要修改的内容...',
+  'Add a short reason so the doctor knows what to change.': '请填写简短原因，以便医生知道需要修改什么。',
+  'Prescription needs clarification': '处方需要澄清',
   'Mark ready': '标记备好',
   'Dispense': '发药',
   'Waiting for patient order': '等待患者下单',
@@ -243,7 +251,235 @@ const dict = {
   'RESERVED': '已预留',
   'PICKUP': '自取',
   'reserved': '已预留',
-  'READY': '已备好'
+  'READY': '已备好',
+
+  // V2 admin pages
+  'Overview': '概览',
+  'Open bookings': '进行中预约',
+  'Manage schedules': '管理排班',
+  "Today's bookings": '今日预约',
+  'Active bookings': '有效预约',
+  'Today': '今天',
+  'Bookings on the board.': '预约看板。',
+  'All bookings': '全部预约',
+  'Pharmacy pulse': '药房动态',
+  'Stock and review queue.': '库存与审核队列。',
+  'Open pharmacy': '打开药房',
+  'To review': '待审核',
+  'Ready orders': '待取药订单',
+  'Active fees': '有效费用',
+  'Stock levels look comfortable across the demo medicines.': '演示药品的库存水平看起来充足。',
+  'Quick actions': '快捷操作',
+  'Jump into the workspace.': '进入工作区。',
+  'Review and force cancel': '审核与强制取消',
+  'Schedules and slots': '排班与号源',
+  'Stock, prescriptions, orders': '库存、处方、订单',
+  'Governance': '治理',
+  'Live resilience checks': '实时弹性检查',
+  'Console workflow': '控制台流程',
+  'A calmer operations loop.': '更从容的运营循环。',
+  'The console is split into four workspaces, but the data is one clinic record. Start with the board, then move to schedules or the pharmacy queue.':
+    '控制台分为四个工作区，但数据来自同一份诊所记录。从看板开始，然后进入排班或药房队列。',
+  'What the team should know.': '团队需要了解的内容。',
+  'Total bookings': '预约总数',
+  'All records': '全部记录',
+  'Active booked': '有效已预约',
+  'Currently open': '当前开放',
+  'Finished visits': '已完成就诊',
+  'Cancelled': '已取消',
+  'Released slots': '已释放号源',
+  'Appointment feed': '预约流',
+  'Every booking, one searchable board.': '所有预约，一个可搜索看板。',
+  'Search by patient, appointment number, doctor, or department. Use the status tabs to jump between active, completed, and cancelled visits.':
+    '按患者、预约号、医生或科室搜索。使用状态标签在有效、已完成和已取消就诊之间切换。',
+  'All': '全部',
+  'Booked': '已预约',
+  'Sort': '排序',
+  'Newest first': '最新优先',
+  'Oldest first': '最早优先',
+  'Patient A–Z': '患者 A–Z',
+  'Visit': '就诊',
+  'Booking workflow': '预约流程',
+  'From request to visit.': '从申请到就诊。',
+  'The admin feed is the operational view of the same appointment record the patient and doctor use.':
+    '管理预约流是患者和医生使用的同一份预约记录的运营视图。',
+  'Admin help': '管理帮助',
+  'Bookings and cancellations.': '预约与取消。',
+  'What does Force Cancel do?': '强制取消有什么作用？',
+  'It cancels a BOOKED appointment and releases the slot for another patient. The record stays in the feed as CANCELLED.':
+    '它会取消“已预约”的预约并释放号源给其他患者。记录会以“已取消”状态保留在流中。',
+  'Why is a patient missing?': '为什么找不到某位患者？',
+  'Use the search box to match the patient name, appointment number, doctor, or department.':
+    '使用搜索框匹配患者姓名、预约号、医生或科室。',
+  'Can I see completed visits?': '可以查看已完成就诊吗？',
+  'Yes. The status tabs split Booked, Completed, and Cancelled records.': '可以。状态标签会区分已预约、已完成和已取消记录。',
+  'Where do prescriptions appear?': '处方在哪里显示？',
+  'After a completed visit, the doctor can issue a prescription; it then appears in the Pharmacy tab.':
+    '完成就诊后，医生可以开具处方；处方随后会出现在药房标签中。',
+  'Upcoming and past': '近期与历史',
+  'In the directory': '目录中',
+  'Departments': '科室',
+  'Covered by schedules': '排班覆盖',
+  'Open slots': '可用号源',
+  'Remaining quota': '剩余号源',
+  'Schedule directory': '排班目录',
+  'Doctors, dates, and remaining slots.': '医生、日期与剩余号源。',
+  'Search or filter the schedule directory, then add a new doctor shift. The patient portal hides past dates, so add a future date for the demo.':
+    '搜索或筛选排班目录，然后添加新的医生班次。患者门户会隐藏过去日期，因此演示时请添加未来日期。',
+  'All departments': '全部科室',
+  'Soonest': '最近',
+  'Doctor A–Z': '医生 A–Z',
+  'Most open slots': '号源最多',
+  'Schedule workflow': '排班流程',
+  'Keep the directory useful.': '保持目录实用。',
+  'A healthy schedule is future-dated and has enough quota for the demo. The patient portal reads the same records.':
+    '健康的排班应位于未来日期，并为演示保留足够号源。患者门户读取同一批记录。',
+  'Schedules and quotas.': '排班与号源。',
+  'How do I add a schedule?': '如何添加排班？',
+  'Fill the form above with the doctor, department, date, time, quota, and fee, then press + Add Doctor.':
+    '填写上方的医生、科室、日期、时间、号源和费用，然后点击“+ 添加医生”。',
+  'What does the quota mean?': '号源是什么意思？',
+  'Available quota is the number of remaining slots. It decreases when a patient books.':
+    '可用号源是剩余号源数量。患者预约时会减少。',
+  'Why does a date not appear?': '为什么某个日期不显示？',
+  'The patient portal hides past dates. Use a future date when adding a schedule.':
+    '患者门户会隐藏过去日期。添加排班时请使用未来日期。',
+  'Can I filter by department?': '可以按科室筛选吗？',
+  'Yes. Use the department chips above the schedule cards.': '可以。使用排班卡片上方的科室标签。',
+  'Manage stock, follow the prescription review queue, and move pickup orders from reservation to dispensing.':
+    '管理库存，跟踪处方审核队列，并将取药订单从预留推进到发药。',
+  'On the shelf': '在库',
+  'Below 20 units': '低于 20 件',
+  'Prescriptions waiting': '等待处理的处方',
+  'At the counter': '柜台取药',
+  'Pharmacy operations': '药房运营',
+  'Stock, review, and pickup in one place.': '库存、审核与取药集中在一处。',
+  'Search the medicine shelf, check the review queue, and follow every order status. The counts update from the live pharmacy data.':
+    '搜索药品货架，检查审核队列，并跟踪每个订单状态。计数会从实时药房数据更新。',
+  'Rx only': '仅处方',
+  'Rx required': '需要处方',
+  'Antibiotic': '抗生素',
+  'Stock:': '库存：',
+  'capsule': '胶囊',
+  '· Rx': '· 处方',
+  'In stock': '有库存',
+  '+10 stock': '补货 +10',
+  'Skin care': '皮肤护理',
+  'tube': '支',
+  'Allergy': '过敏',
+  'tablet': '片剂',
+  'Respiratory': '呼吸系统',
+  'bottle': '瓶',
+  'Pain relief': '止痛',
+  'Digestive': '消化',
+  'Supplement': '营养补充',
+  'Pharmacy workflow': '药房流程',
+  'A safe hand-over, step by step.': '安全交接，逐步完成。',
+  'The queue is easier when every step has a clear owner and a visible status.': '每一步都有明确负责人和可见状态时，队列会更轻松。',
+  'Check the review queue': '检查审核队列',
+  'A pharmacist approves or rejects a received prescription.': '药剂师通过或拒绝已接收的处方。',
+  'Keep stock healthy': '保持库存健康',
+  'Low-stock medicines are marked; restock from this page.': '低库存药品会被标记；可在此页面补货。',
+  'Prepare the order': '准备订单',
+  'Dispensing deducts stock; cancellation releases the reservation.': '发药会扣减库存；取消会释放预留。',
+  'Stock, review, and dispensing.': '库存、审核与发药。',
+  'Why are some medicines low?': '为什么有些药品库存偏低？',
+  'A medicine is marked low when its available stock falls below 20 units. Restock it from the shelf list.':
+    '当可用库存低于 20 件时，药品会被标记为低库存。可在货架列表中补货。',
+  'Who reviews prescriptions?': '谁审核处方？',
+  'The pharmacist portal owns the approve/reject action. This admin view shows the queue and the final status.':
+    '药房门户负责通过/拒绝操作。此管理视图显示队列和最终状态。',
+  'What happens when I dispense?': '发药时会发生什么？',
+  'Stock is deducted, the reservation is released, and the related prescription is marked Dispensed.':
+    '库存会扣减，预留会释放，相关处方会标记为“已发药”。',
+  'Can I cancel an order?': '可以取消订单吗？',
+  'A reserved or ready order can be cancelled; the reservation is released and the prescription returns to APPROVED.':
+    '已预留或已备好的订单可以取消；预留会释放，处方恢复为“已通过”。',
+  'Governance &': '治理与',
+  'Resilience Suite.': '弹性套件。',
+  'Search patient or doctor...': '搜索患者或医生...',
+  'Search doctor or department...': '搜索医生或科室...',
+  'Date (YYYY-MM-DD)': '日期 (YYYY-MM-DD)',
+  'Search medicine...': '搜索药品...',
+  'Medicine name': '药品名称',
+  'Category': '分类',
+  'Unit (tablet)': '单位（片剂）',
+  'Price': '价格',
+  'Stock': '库存',
+
+  // V2 doctor pages
+  "Today's focus": '今日重点',
+  'Latest booked visit': '最近预约就诊',
+  'Next booked visit': '下一次预约就诊',
+  'No booked visits in the list. The live appointment feed updates when a patient books a slot.':
+    '列表中没有已预约就诊。患者预约号源后，实时预约流会更新。',
+  'Refresh list': '刷新列表',
+  'Clinical checklist': '临床清单',
+  'One clean hand-off.': '一次清晰的交接。',
+  'Before the next patient.': '下一位患者之前。',
+  'Search your list, filter by status, and open the next visit. Only your own schedule appears here.':
+    '搜索您的列表，按状态筛选，并打开下一次就诊。这里只显示您自己的排班。',
+  'Prescription workflow': '处方流程',
+  'From visit to pickup.': '从就诊到取药。',
+  'The doctor owns the visit and prescription; the pharmacist owns review and dispensing.':
+    '医生负责就诊和处方；药剂师负责审核和发药。',
+  'Doctor help': '医生帮助',
+  'Visits and prescriptions.': '就诊与处方。',
+  'How do I complete a visit?': '如何完成就诊？',
+  'Press Complete visit on a BOOKED appointment. The status changes to COMPLETED and the prescribe action appears.':
+    '在“已预约”的预约上点击“完成就诊”。状态会变为“已完成”，并出现开处方操作。',
+  'Can I edit a rejected prescription?': '可以编辑被拒绝的处方吗？',
+  'Yes. A rejected prescription can be opened, corrected, and resubmitted for pharmacist review.':
+    '可以。被拒绝的处方可以打开、修正并重新提交给药剂师审核。',
+  'Why is a prescription missing?': '为什么处方不见了？',
+  'Use the status tabs or search by patient name. The list is filtered by the selected tab.':
+    '使用状态标签或按患者姓名搜索。列表会按所选标签筛选。',
+  'Use the status tabs or search by patient or doctor. The list is filtered by the selected tab.':
+    '使用状态标签或按患者或医生搜索。列表会按所选标签筛选。',
+  'What happens after I prescribe?': '开处方后会发生什么？',
+  'The prescription moves to RECEIVED. The pharmacist approves or rejects it, then the patient can order it for pickup.':
+    '处方会进入“已接收”。药剂师通过或拒绝后，患者可以下单取药。',
+  'Search the prescriptions you issued, follow the pharmacist review, and edit a rejected one before resubmitting.':
+    '搜索您开具的处方，跟踪药剂师审核，并在重新提交前编辑被拒绝的处方。',
+  'Review': '审核',
+  'Approved': '已通过',
+  'Rejected': '已拒绝',
+  'Ordered': '已下单',
+  'Received': '已接收',
+  'Search patient or ID...': '搜索患者或 ID...',
+  'Search patient or Rx...': '搜索患者或处方...',
+
+  // V2 pharmacist pages
+  "Today's queue": '今日队列',
+  'Clear the review list.': '清理审核列表。',
+  'Review queue': '审核队列',
+  'One safe hand-over.': '一次安全交接。',
+  'Stock watch': '库存监控',
+  'What needs attention.': '需要关注的内容。',
+  'Before the next pickup.': '下一次取药之前。',
+  'Search the review queue, filter by status, and clear one prescription at a time.':
+    '搜索审核队列，按状态筛选，并一次处理一张处方。',
+  'A clear hand-over.': '清晰的交接。',
+  'Review, reserve, prepare, and dispense with the same record visible to the patient.':
+    '在患者可见的同一份记录上完成审核、预留、备药和发药。',
+  'Pharmacy help': '药房帮助',
+  'Review and pickup questions.': '审核与取药问题。',
+  'What does the review tab show?': '审核标签显示什么？',
+  'Prescriptions with RECEIVED status. Approve or reject each one; a rejection needs a reason.':
+    '显示状态为“已接收”的处方。逐张通过或拒绝；拒绝需要填写原因。',
+  'When can an order be marked ready?': '什么时候可以标记订单备好？',
+  'After the patient orders an approved prescription and the reserved stock is available.':
+    '在患者对已通过处方下单且预留库存可用之后。',
+  'What does dispensing do?': '发药有什么作用？',
+  'It deducts the reserved stock, releases the reservation, and marks the order and prescription Dispensed.':
+    '它会扣减预留库存、释放预留，并将订单和处方标记为“已发药”。',
+  'Reserved': '已预留',
+  'Collected': '已取药',
+  'Search order or patient...': '搜索订单或患者...',
+  '· 1 tablet twice daily': '· 每日两次，每次 1 片',
+  '· 1 tablet daily': '· 每日 1 片',
+  '1 tablet twice daily': '每日两次，每次 1 片',
+  '1 tablet daily': '每日 1 片'
 }
 
 const patterns = [
@@ -252,6 +488,12 @@ const patterns = [
   [/^(.+) · (\d+) available$/, '$1 · 可用 $2'],
   [/^Network error: (.+)$/, '网络错误：$1'],
   [/^Added (.+)!$/, '已添加 $1！'],
+  [/^· (\d+) tablet twice daily$/, '· 每日两次，每次 $1 片'],
+  [/^· (\d+) tablet daily$/, '· 每日 $1 片'],
+  [/^(\d+) tablet twice daily$/, '每日两次，每次 $1 片'],
+  [/^(\d+) tablet daily$/, '每日 $1 片'],
+  [/^· (\d+) capsule twice daily$/, '· 每日两次，每次 $1 粒'],
+  [/^· (\d+) capsule daily$/, '· 每日 $1 粒'],
   [/^LoadBalancer → service-patient port (.+)$/, '负载均衡 → service-patient 端口 $1'],
   [/^Sentinel Burst #(\d+) → code (\d+): (.+)$/, 'Sentinel 突发限流 #$1 → 状态码 $2：$3'],
   [/^Sentinel Fallback → code (\d+): (.+)$/, 'Sentinel 降级 → 状态码 $1：$2'],
@@ -275,7 +517,7 @@ const messages = {
 }
 
 const inlineKeys = [
-  'Fee: ¥', 'Patient:', 'Slots:', 'PICKUP', 'reserved',
+  'Fee: ¥', 'Patient:', 'Slots:', 'PICKUP', 'reserved', 'Reason:',
   'Cardiology', 'Dermatology', 'Pediatrics', 'Neurology', 'Orthopedics', 'Ophthalmology',
   'General Medicine', 'Dentistry', 'Gynecology', 'Urology', 'Psychiatry', 'Endocrinology',
   'Gastroenterology', 'Oncology', 'Radiology'

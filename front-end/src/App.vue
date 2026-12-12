@@ -1,5 +1,5 @@
 <template>
-  <div class="n4-app"><div class="full-hero-bg"></div><div class="full-hero-scrim"></div><div class="n4-horizon-fade"></div>
+  <div class="n4-app" :key="lang"><div class="full-hero-bg"></div><div class="full-hero-scrim"></div><div class="n4-horizon-fade"></div>
     <header class="n4-nav-wrap">
       <div class="n4-nav">
         <div class="n4-brand" role="button" tabindex="0" @click="goHome" @keydown.enter.prevent="goHome" @keydown.space.prevent="goHome" :style="{ cursor: 'pointer' }">

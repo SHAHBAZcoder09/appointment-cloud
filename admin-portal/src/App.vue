@@ -1,5 +1,5 @@
 <template>
-  <div class="adm-app"><div class="full-hero-bg"></div><div class="full-hero-scrim"></div><div class="n4-horizon-fade"></div>
+  <div class="adm-app" :key="lang"><div class="full-hero-bg"></div><div class="full-hero-scrim"></div><div class="n4-horizon-fade"></div>
     <header class="adm-nav-wrap">
       <div class="adm-nav">
         <div class="adm-brand" role="button" tabindex="0" @click="goHome" @keydown.enter.prevent="goHome" @keydown.space.prevent="goHome">

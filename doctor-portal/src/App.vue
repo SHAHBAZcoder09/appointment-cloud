@@ -1,5 +1,5 @@
 <template>
-  <div class="n4-app">
+  <div class="n4-app" :key="lang">
     <div class="full-hero-bg"></div>
     <div class="full-hero-scrim"></div>
     <div class="n4-horizon-fade"></div>
