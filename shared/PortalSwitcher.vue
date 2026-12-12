@@ -137,7 +137,7 @@ onBeforeUnmount(() => {
   border-color: rgba(255, 255, 255, 0.28);
   color: #ffffff;
 }
-.ps-trigger:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(232, 108, 44, 0.50); }
+.ps-trigger:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(255, 106, 18, 0.50); }
 
 .ps-chev { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
 .ps-trigger.open .ps-chev { transform: rotate(180deg); }
@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
 }
 .ps-item:hover { background: rgba(255, 255, 255, 0.09); }
 .ps-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.5); outline-offset: -2px; }
-.ps-item.current { background: rgba(232, 108, 44, 0.16); }
+.ps-item.current { background: rgba(255, 106, 18, 0.16); }
 
 .ps-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .ps-name { font-size: 12.5px; font-weight: 500; line-height: 1.2; color: #f4f4f5; }
@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
   color: rgba(255, 255, 255, 0.48);
   font-variant-numeric: tabular-nums;
 }
-.ps-check { color: #f08a4b; flex: none; }
+.ps-check { color: #ff8a3d; flex: none; }
 .ps-arrow { color: rgba(255, 255, 255, 0.35); flex: none; transition: color 0.15s ease, transform 0.15s ease; }
 .ps-item:hover .ps-arrow { color: rgba(255, 255, 255, 0.8); transform: translate(1px, -1px); }
 

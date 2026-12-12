@@ -2,7 +2,7 @@
 
 button { font-family: inherit; transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease; }
 button:disabled { opacity: 0.55; cursor: not-allowed; }
-button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(232, 108, 44, 0.50); }
+button:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(255, 122, 26, 0.65); }
 button:active:not(:disabled) { transform: scale(0.97); }
 
 /* Shared pill base: identical motion and state timing everywhere. */
@@ -28,8 +28,8 @@ button:active:not(:disabled) { transform: scale(0.97); }
 /* Secondary: dark glass, white text. */
 .btn-outline {
   padding: 9px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
-  background: rgba(10, 9, 8, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(5, 4, 3, 0.34);
   color: #ffffff;
   font-size: 13px;
   font-weight: 500;
@@ -37,17 +37,17 @@ button:active:not(:disabled) { transform: scale(0.97); }
   -webkit-backdrop-filter: blur(16px) saturate(165%);
 }
 .btn-outline:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.14);
-  border-color: rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.58);
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.3);
 }
 
 /* Primary: brand orange. */
 .btn-orange, .book-btn, .n4-pill-orange, .adm-logout {
   padding: 10px 16px;
   border: none;
-  background: #e86c2c;
+  background: linear-gradient(140deg, #ff8a3d 0%, #f26a12 100%);
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
@@ -58,24 +58,25 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .book-btn:hover:not(:disabled),
 .n4-pill-orange:hover:not(:disabled),
 .adm-logout:hover:not(:disabled) {
-  background: #d45d20;
+  background: linear-gradient(140deg, #ff7a1a 0%, #e05600 100%);
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(232, 108, 44, 0.28);
+  box-shadow: 0 8px 18px rgba(255, 90, 0, 0.38);
 }
 
-/* Danger: soft red. */
+/* Danger: solid, high-density red. */
 .btn-danger {
   padding: 9px 16px;
-  border: none;
-  background: #fef2f2;
-  color: #dc2626;
+  border: 1px solid #ef4444;
+  background: #dc2626;
+  color: #ffffff;
   font-size: 13px;
   font-weight: 600;
 }
 .btn-danger:hover:not(:disabled) {
-  background: #fee2e2;
+  background: #b91c1c;
+  border-color: #f87171;
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.16);
+  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.4);
 }
 
 .btn-block { width: 100%; padding: 12px; font-size: 14px; margin-top: 6px; }
@@ -95,7 +96,7 @@ button:active:not(:disabled) { transform: scale(0.97); }
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.86);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -105,16 +106,16 @@ button:active:not(:disabled) { transform: scale(0.97); }
     color 0.18s ease;
 }
 .n4-nav-btn:hover:not(:disabled), .adm-link:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.14);
   color: #ffffff;
   transform: translateY(-1px);
 }
 .n4-nav-btn.active, .adm-link.active {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.24);
   color: #ffffff;
 }
 .n4-nav-btn.active:hover:not(:disabled), .adm-link.active:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.24);
   color: #ffffff;
 }
 
@@ -122,8 +123,8 @@ button:active:not(:disabled) { transform: scale(0.97); }
 .pharm-tab, .dept-pill {
   padding: 8px 16px;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(10, 9, 8, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(5, 4, 3, 0.34);
   color: #ffffff;
   font-size: 13px;
   font-weight: 500;
@@ -137,8 +138,8 @@ button:active:not(:disabled) { transform: scale(0.97); }
     border-color 0.18s ease;
 }
 .pharm-tab:hover:not(:disabled), .dept-pill:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.58);
   transform: translateY(-1px);
 }
 .pharm-tab.active, .dept-pill.active {

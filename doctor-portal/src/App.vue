@@ -11,8 +11,10 @@
         </div>
 
         <nav v-if="doctor" class="n4-nav-links">
-          <button class="n4-nav-btn active">My Appointments</button>
+          <button :class="['n4-nav-btn', { active: section === 'appointments' }]" @click="section = 'appointments'">My Appointments</button>
+          <button :class="['n4-nav-btn', { active: section === 'prescriptions' }]" @click="section = 'prescriptions'">Prescriptions</button>
         </nav>
+        <PublicNavLinks v-else />
 
         <div class="n4-nav-right">
           <template v-if="doctor">
@@ -27,56 +29,72 @@
 
     <main class="n4-main">
       <Transition name="fade-slide" mode="out-in">
-        <div v-if="!doctor" key="login" class="auth-bento">
-          <div class="auth-hero" ref="heroRef" @mousemove="onMouseMove" @mouseleave="onMouseLeave">
-            <div class="hero-content">
-              <div class="auth-badge parallax-soft" :style="softStyle">N4 Doctor Portal</div>
-              <div class="parallax-main" :style="mainStyle">
-                <h1 class="auth-hero-title">
-                  <span v-for="(w, i) in words('Your clinic day,')" :key="'dh1' + i" class="hover-word">{{ w }}</span><br />
-                  <span><span v-for="(w, i) in words('in one place.')" :key="'dh2' + i" class="hover-word">{{ w }}</span></span>
-                </h1>
-                <p class="auth-hero-sub">Sign in to see your appointments, complete visits and issue prescriptions.</p>
-              </div>
-              <div class="auth-glass-stats parallax-deep" :style="deepStyle">
-                <div class="auth-stat"><b>{{ doctorCount }}</b><span>Doctors Available</span></div>
-                <div class="auth-stat"><b>TiDB</b><span>Cloud Database</span></div>
+        <div v-if="!doctor" key="public" class="public-login-block">
+          <RoleBanner variant="doctor" />
+          <div id="signin" class="public-signin">
+            <div class="auth-bento">
+            <div class="auth-hero" ref="heroRef" @mousemove="onMouseMove" @mouseleave="onMouseLeave">
+              <div class="hero-content">
+                <div class="auth-badge parallax-soft" :style="softStyle">N4 Doctor Portal</div>
+                <div class="parallax-main" :style="mainStyle">
+                  <h1 class="auth-hero-title">
+                    <span v-for="(w, i) in words('Your clinic day,')" :key="'dh1' + i" class="hover-word">{{ w }}</span><br />
+                    <span><span v-for="(w, i) in words('in one place.')" :key="'dh2' + i" class="hover-word">{{ w }}</span></span>
+                  </h1>
+                  <p class="auth-hero-sub">Sign in to see your appointments, complete visits and issue prescriptions.</p>
+                </div>
+                <div class="auth-glass-stats parallax-deep" :style="deepStyle">
+                  <div class="auth-stat"><b>{{ doctorCount }}</b><span>Doctors Available</span></div>
+                  <div class="auth-stat"><b>TiDB</b><span>Cloud Database</span></div>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div class="auth-form-card">
-            <div class="auth-badge-dark">Clinic Doctor</div>
-            <h2 class="auth-form-title">Doctor sign in</h2>
-            <form @submit.prevent="login" class="auth-form">
-              <div class="field">
-                <label>Doctor Username</label>
-                <input v-model="username" placeholder="Doctor username" required />
-              </div>
-              <div class="field">
-                <label>Password</label>
-                <PasswordField v-model="password" placeholder="Password" autocomplete="current-password" required />
-              </div>
-              <button :disabled="loading" type="submit" class="btn-orange btn-block">{{ loading ? 'Signing in...' : 'Sign In' }}</button>
-            </form>
-            <p v-if="error" class="auth-msg err">{{ error }}</p>
+            <div class="auth-form-card">
+              <div class="auth-badge-dark">Clinic Doctor</div>
+              <h2 class="auth-form-title">Doctor sign in</h2>
+              <form @submit.prevent="login" class="auth-form">
+                <div class="field">
+                  <label for="doctor-login-username">Doctor Username</label>
+                  <input id="doctor-login-username" v-model="username" placeholder="Doctor username" autocomplete="username" required />
+                </div>
+                <div class="field">
+                  <label for="doctor-login-password">Password</label>
+                  <PasswordField id="doctor-login-password" v-model="password" placeholder="Password" autocomplete="current-password" required />
+                </div>
+                <button :disabled="loading" type="submit" class="btn-orange btn-block">{{ loading ? 'Signing in...' : 'Sign In' }}</button>
+              </form>
+              <p v-if="error" class="auth-msg err">{{ error }}</p>
+            </div>
           </div>
+          </div>
+          <PublicSections variant="doctor" />
         </div>
 
-        <DoctorView v-else key="console" :token="token" :doctorName="doctor.name" />
+        <div v-else key="console">
+          <DoctorView :token="token" :doctorName="doctor.name" :section="section" @update:section="section = $event" />
+        </div>
       </Transition>
     </main>
+
+    <ClinicFooter variant="doctor" />
   </div>
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import DoctorView from '../../shared/DoctorView.vue'
 import PasswordField from '../../shared/PasswordField.vue'
 import LangToggle from '../../shared/LangToggle.vue'
 import PortalSwitcher from '../../shared/PortalSwitcher.vue'
+import PublicNavLinks from '../../shared/PublicNavLinks.vue'
+import RoleBanner from '../../shared/RoleBanner.vue'
+import PublicSections from '../../shared/PublicSections.vue'
+import ClinicFooter from '../../shared/ClinicFooter.vue'
 import { lang, toggleLang, initI18n, words } from '../../admin-portal/src/i18n.js'
 import { API_BASE } from '../../shared/api.js'
+import { useParallax } from '../../shared/useParallax.js'
+import { todayString } from '../../shared/date.js'
 
 const BASE = API_BASE
 const username = ref('')
@@ -85,24 +103,10 @@ const loading = ref(false)
 const error = ref('')
 const doctor = ref(null)
 const token = ref('')
+const section = ref('appointments')
 const doctorCount = ref('—')
 
-const heroRef = ref(null)
-const mx = ref(0)
-const my = ref(0)
-function onMouseMove(e) {
-  if (!heroRef.value) return
-  const rect = heroRef.value.getBoundingClientRect()
-  mx.value = ((e.clientX - rect.left) / rect.width - 0.5) * 2
-  my.value = ((e.clientY - rect.top) / rect.height - 0.5) * 2
-}
-function onMouseLeave() {
-  mx.value = 0
-  my.value = 0
-}
-const softStyle = computed(() => ({ transform: `translate3d(${mx.value * 6}px, ${my.value * 5}px, 0)` }))
-const mainStyle = computed(() => ({ transform: `translate3d(${mx.value * 12}px, ${my.value * 9}px, 0)` }))
-const deepStyle = computed(() => ({ transform: `translate3d(${mx.value * 16}px, ${my.value * 12}px, 0)` }))
+const { heroRef, onMouseMove, onMouseLeave, softStyle, mainStyle, deepStyle } = useParallax()
 
 async function login() {
   loading.value = true
@@ -118,6 +122,7 @@ async function login() {
       doctor.value = data.data.patient
       token.value = data.data.token
       password.value = ''
+      window.scrollTo({ top: 0, behavior: 'smooth' })
     } else if (data.code === 200) {
       error.value = 'This page is for doctors. Clinic staff use the admin console; patients use the patient portal.'
     } else {
@@ -133,16 +138,15 @@ async function login() {
 function logout() {
   doctor.value = null
   token.value = ''
+  section.value = 'appointments'
+  window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 async function loadStats() {
   try {
     const res = await fetch(`${BASE}/schedule/findAll`)
     const data = await res.json()
-    const d = new Date()
-    const pad = n => String(n).padStart(2, '0')
-    const today = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
-    const upcoming = (data.data || []).filter(s => String(s.scheduleDate) >= today)
+    const upcoming = (data.data || []).filter(s => String(s.scheduleDate) >= todayString())
     doctorCount.value = new Set(upcoming.map(s => s.doctorName)).size
   } catch {
     doctorCount.value = '—'
@@ -168,14 +172,8 @@ onMounted(() => {
   margin: 0 auto;
 }
 .n4-nav {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  border-radius: 999px;
-  color: #fff;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 16px; border-radius: 999px; color: #fff;
   animation: slideDown 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .n4-brand { display: flex; align-items: center; gap: 10px; }
@@ -189,6 +187,12 @@ onMounted(() => {
   width: min(92vw, 1520px);
   max-width: 1520px;
   margin: 0 auto;
-  padding: 28px 24px 60px;
+  padding: 28px 24px 20px;
+}
+.public-login-block { display: grid; gap: 8px; }
+.public-signin { scroll-margin-top: 96px; }
+@media (max-width: 820px) {
+  .n4-nav { border-radius: 26px; }
+  .n4-nav-links { order: 3; width: 100%; justify-content: center; }
 }
 </style>

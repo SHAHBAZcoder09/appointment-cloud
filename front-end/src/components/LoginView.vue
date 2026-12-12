@@ -15,7 +15,7 @@
         <div class="auth-glass-stats parallax-deep" :style="deepStyle">
           <div class="auth-stat">
             <b>10</b>
-            <span>Doctors Available</span>
+            <span>Doctors on staff</span>
           </div>
           <div class="auth-stat">
             <b>TiDB</b>
@@ -31,12 +31,12 @@
 
       <form v-if="!isRegister" @submit.prevent="login" class="auth-form">
         <div class="field">
-          <label>Username</label>
-          <input v-model="username" placeholder="Enter your username" required />
+          <label for="patient-login-username">Username</label>
+          <input id="patient-login-username" v-model="username" placeholder="Enter your username" autocomplete="username" required />
         </div>
         <div class="field">
-          <label>Password</label>
-          <PasswordField v-model="password" placeholder="Enter your password" autocomplete="current-password" required />
+          <label for="patient-login-password">Password</label>
+          <PasswordField id="patient-login-password" v-model="password" placeholder="Enter your password" autocomplete="current-password" required />
         </div>
         <button :disabled="loading" type="submit" class="btn-orange btn-block">
           {{ loading ? 'Signing in...' : 'Sign In' }}
@@ -45,16 +45,16 @@
 
       <form v-else @submit.prevent="register" class="auth-form">
         <div class="field">
-          <label>Full Name</label>
-          <input v-model="reg.name" placeholder="e.g. Sara Ali" required />
+          <label for="patient-register-name">Full Name</label>
+          <input id="patient-register-name" v-model="reg.name" placeholder="e.g. Sara Ali" autocomplete="name" required />
         </div>
         <div class="field">
-          <label>Username</label>
-          <input v-model="reg.username" placeholder="Choose a username" required />
+          <label for="patient-register-username">Username</label>
+          <input id="patient-register-username" v-model="reg.username" placeholder="Choose a username" autocomplete="username" required />
         </div>
         <div class="field">
-          <label>Password</label>
-          <PasswordField v-model="reg.password" placeholder="Create a password" autocomplete="new-password" required />
+          <label for="patient-register-password">Password</label>
+          <PasswordField id="patient-register-password" v-model="reg.password" placeholder="Create a password" autocomplete="new-password" required />
           <div class="pw-meter">
             <div class="pw-bars">
               <span v-for="n in 5" :key="n" :class="{ on: passwordScore >= n, strong: passwordStrong }"></span>
@@ -68,12 +68,12 @@
         </div>
         <div style="display:flex;gap:12px;">
           <div class="field" style="flex:2;">
-            <label>Phone (10 digits)</label>
-            <input v-model="reg.phone" @input="reg.phone = reg.phone.replace(/\D/g, '').slice(0, 10)" inputmode="numeric" required maxlength="10" pattern="\d{10}" placeholder="9876543210" />
+            <label for="patient-register-phone">Phone (10 digits)</label>
+            <input id="patient-register-phone" v-model="reg.phone" @input="reg.phone = reg.phone.replace(/\D/g, '').slice(0, 10)" inputmode="numeric" autocomplete="tel" required maxlength="10" pattern="\d{10}" placeholder="9876543210" />
           </div>
           <div class="field" style="flex:1;">
-            <label>Age</label>
-            <input v-model.number="reg.age" type="number" min="1" max="120" required />
+            <label for="patient-register-age">Age</label>
+            <input id="patient-register-age" v-model.number="reg.age" type="number" min="1" max="120" required />
           </div>
         </div>
         <button :disabled="loading || !passwordStrong" type="submit" class="btn-orange btn-block">
@@ -96,6 +96,7 @@ import { ref, reactive, computed } from 'vue'
 import { words } from '../i18n'
 import PasswordField from '../../../shared/PasswordField.vue'
 import { API_BASE } from '../../../shared/api.js'
+import { useParallax } from '../../../shared/useParallax.js'
 
 const emit = defineEmits(['logged-in'])
 const isRegister = ref(false)
@@ -119,24 +120,7 @@ const passwordRules = computed(() => {
 const passwordScore = computed(() => passwordRules.value.filter(rule => rule.ok).length)
 const passwordStrong = computed(() => passwordScore.value === passwordRules.value.length)
 
-const heroRef = ref(null)
-const mx = ref(0)
-const my = ref(0)
-
-function onMouseMove(e) {
-  if (!heroRef.value) return
-  const rect = heroRef.value.getBoundingClientRect()
-  mx.value = ((e.clientX - rect.left) / rect.width - 0.5) * 2
-  my.value = ((e.clientY - rect.top) / rect.height - 0.5) * 2
-}
-function onMouseLeave() {
-  mx.value = 0
-  my.value = 0
-}
-
-const softStyle = computed(() => ({ transform: `translate3d(${mx.value * 6}px, ${my.value * 5}px, 0)` }))
-const mainStyle = computed(() => ({ transform: `translate3d(${mx.value * 12}px, ${my.value * 9}px, 0)` }))
-const deepStyle = computed(() => ({ transform: `translate3d(${mx.value * 16}px, ${my.value * 12}px, 0)` }))
+const { heroRef, onMouseMove, onMouseLeave, softStyle, mainStyle, deepStyle } = useParallax()
 
 async function login() {
   loading.value = true; msg.value = ''

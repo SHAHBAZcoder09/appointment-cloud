@@ -1,6 +1,6 @@
 # N4 Clinic
 
-N4 Clinic is a clinic appointment system I built as a full-stack project. It has four Vue portals and five Spring services behind an API gateway. Patients can book a doctor, keep a printable receipt, and follow prescriptions and pickup orders. Doctors complete visits and issue prescriptions. Pharmacists review those prescriptions, reserve stock, prepare orders, and dispense medicine. Admins manage bookings, schedules, medicine stock, and a few resilience demos.
+N4 Clinic is a clinic appointment system I built as a full-stack project. It has four Vue portals and five Spring services behind an API gateway. Patients can book a doctor, keep a printable receipt, and follow prescriptions and pickup orders. Doctors complete visits and issue prescriptions. Pharmacists review those prescriptions, reserve stock, prepare orders, and dispense medicine. Admins manage bookings, schedules, medicine stock, and a live governance suite.
 
 The project is a working demo. It uses a real TiDB Cloud database, so it behaves like a deployed system, but it is not a production clinic product. The limits are listed near the end.
 
@@ -8,11 +8,11 @@ The project is a working demo. It uses a real TiDB Cloud database, so it behaves
 
 The patient portal covers registration, sign in, doctor and department search, booking, cancellation, a printable registration slip, prescription history, and pharmacy pickup orders. It also has an AI symptom helper and an English/Chinese switch.
 
-The doctor portal shows only that doctor's appointments. A doctor can complete a visit and issue one prescription with several medicines. Each medicine has a dose, times per day, duration, and quantity. If a pharmacist rejects the prescription, the doctor can edit it and resubmit.
+The doctor portal shows only that doctor's appointments. The console has separate Appointments and Prescriptions tabs, so the doctor can switch between the visit list and the prescriptions they issued. A doctor can complete a visit and issue one prescription with several medicines. Each medicine has a dose, times per day, duration, and quantity. If a pharmacist rejects the prescription, the doctor can edit it and resubmit.
 
 The pharmacist portal is the review and dispensing desk. A pharmacist approves or rejects a prescription, sees the full dosage on every item, marks a reserved order as ready, dispenses it, or cancels the reservation and releases stock.
 
-The admin portal shows all bookings, manages doctor schedules, manages medicines and stock, and runs small checks for the gateway, load balancer, Nacos configuration, and Sentinel fallback.
+The admin portal shows all bookings, manages doctor schedules, manages medicines and stock, and runs a 13-check Governance & Resilience Suite: gateway auth, JWT tampering, role guards, security headers, the Age predicate, gateway rate limiting, Sentinel burst, fallback and recovery, Nacos discovery and config, and load-balancer distribution.
 
 All four portals share the same visual system, language toggle, portal switcher, password visibility control, and button behavior.
 
@@ -22,13 +22,13 @@ All four portals share the same visual system, language toggle, portal switcher,
 
 | Patient | Doctor |
 | --- | --- |
-| ![Patient portal with the specialist list and booking cards](docs/screenshots/patient-dashboard.jpeg) | ![Doctor portal with appointments and prescriptions](docs/screenshots/doctor-dashboard.jpeg) |
-| **Patient** · search specialists and book a slot | **Doctor** · see the day's visits and issue prescriptions |
+| ![Patient portal with the specialist list and booking cards](docs/screenshots/patient-dashboard.jpeg) | ![Doctor portal with the appointments and prescriptions tabs](docs/screenshots/doctor-dashboard.jpeg) |
+| **Patient** · search specialists and book a slot | **Doctor** · see the day's visits and switch to the prescriptions tab |
 
 | Pharmacist | Admin |
 | --- | --- |
-| ![Pharmacist portal sign-in screen](docs/screenshots/pharmacist-portal.jpeg) | ![Admin governance and resilience suite](docs/screenshots/admin-governance.jpeg) |
-| **Pharmacist** · review prescriptions and dispense medicine | **Admin** · bookings, stock, and live resilience checks |
+| ![Pharmacist portal with the prescription and order queues](docs/screenshots/pharmacist-portal.jpeg) | ![Admin governance and 13-check resilience suite](docs/screenshots/admin-governance.jpeg) |
+| **Pharmacist** · review prescriptions and dispense medicine | **Admin** · bookings, stock, and 13 live resilience checks |
 
 ## Portals
 
@@ -78,6 +78,10 @@ A prescription starts as `RECEIVED`. The pharmacist sets it to `APPROVED` or `RE
 | Medicine | on-hand stock and reserved stock |
 
 When a patient orders, stock is reserved and the order becomes `RESERVED`. The pharmacist marks it `READY`. Dispensing deducts the stock, releases the reservation, and marks both the order and prescription `DISPENSED`. Cancelling a reserved or ready order releases the reservation and puts the prescription back to `APPROVED`.
+
+### Governance suite
+
+The admin console has a live Governance & Resilience Suite. Each card calls the running gateway or service and prints the real response, so the checks show the actual `401` / `403` / `404` / `429` / `503` results instead of fixed text: gateway auth, JWT tampering, role guards, security headers, the Age predicate, gateway rate limiting, Sentinel burst, Sentinel fallback, degrade recovery, Nacos discovery, load-balancer distribution, and Nacos config.
 
 ## Course checklist coverage
 
@@ -475,7 +479,7 @@ I also ran authorization checks through the gateway with patient, admin, doctor,
 
 On the frontend, I built all four portals with Vite and opened each one in a browser. I signed in as each role and checked the main pages. There were no console errors, and the design detector returned no issues. I kept the live browser checks read-only so the demo data stayed stable; the booking and pharmacy state changes are covered by the unit tests.
 
-After adding the course-checklist items, I also manually checked: Nacos config seeding and live refresh, the two patient instances, default and random load balancing, Sentinel flow control and circuit breaking, gateway rate limiting, the Age predicate, both cache modes, and the RestTemplate/DiscoveryClient demos. I also verified the security changes: JWT `iss`/`aud`/`nbf` rejection, explicit CORS origins, audit events for login and requests, and security headers without HSTS on localhost. These are demo checks, not automated tests.
+After adding the course-checklist items, I also manually checked: Nacos config seeding and live refresh, the two patient instances, default and random load balancing, Sentinel flow control and circuit breaking, gateway rate limiting, the Age predicate, both cache modes, and the RestTemplate/DiscoveryClient demos. I also verified the security changes: JWT `iss`/`aud`/`nbf` rejection, explicit CORS origins, audit events for login and requests, and security headers without HSTS on localhost. Every card in the admin Governance & Resilience Suite was run against the live stack and returned the expected `401` / `403` / `404` / `429` / `503` and `PASS` summaries. These are demo checks, not automated tests.
 
 There is no CI pipeline and no automated browser suite yet. The tests are unit tests plus the manual authorization and UI checks above. To rerun the backend tests from the project root:
 

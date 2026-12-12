@@ -35,7 +35,7 @@ defineEmits(['toggle'])
 }
 .lt:hover { transform: translateY(-1px); }
 .lt:active { transform: scale(0.96); }
-.lt:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(232, 108, 44, 0.50); }
+.lt:focus-visible { outline: 2px solid #ffffff; outline-offset: 2px; box-shadow: 0 0 0 4px rgba(255, 106, 18, 0.50); }
 
 .lt-track {
   position: relative;

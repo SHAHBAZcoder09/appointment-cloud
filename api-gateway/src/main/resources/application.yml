@@ -37,6 +37,7 @@ spring:
               factor: 2
               basedOnPreviousValue: false
       globalcors:
+        add-to-simple-url-handler-mapping: true
         cors-configurations:
           '[/**]':
             allowedOrigins:
@@ -61,6 +62,12 @@ spring:
               - Origin
               - X-Requested-With
             allowCredentials: true
+            exposedHeaders:
+              - X-Content-Type-Options
+              - X-Frame-Options
+              - Referrer-Policy
+              - Permissions-Policy
+              - Cross-Origin-Resource-Policy
             maxAge: 3600
       routes:
         - id: service-patient-login

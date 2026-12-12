@@ -102,7 +102,7 @@
 .auth-msg.ok { background: rgba(5,150,105,0.18); color: #a7f3d0; border: 1px solid rgba(52,211,153,0.35); }
 .auth-switch { margin-top: 18px; text-align: center; font-size: 13px; }
 .auth-switch a { color: rgba(255,255,255,0.75); text-decoration: none; font-weight: 500; transition: color 0.15s; }
-.auth-switch a:hover { color: #e86c2c; }
+.auth-switch a:hover { color: #ff6a12; }
 
 .pw-meter { margin-top: 8px; }
 .pw-bars { display: flex; gap: 4px; margin-bottom: 8px; }

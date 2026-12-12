@@ -72,7 +72,9 @@ import { ref, watch, nextTick, onMounted } from 'vue'
 import { lang } from '../i18n'
 import { API_BASE } from '../../../shared/api.js'
 
-const props = defineProps({ token: { type: String, default: '' } })
+const props = defineProps({
+  token: { type: String, default: '' }
+})
 const STORAGE_KEY = 'n4_ai_chat_v1'
 
 const open = ref(false)
@@ -184,7 +186,7 @@ onMounted(scrollToEnd)
   height: 64px;
   border-radius: 50%;
   border: 1px solid rgba(255,255,255,0.42);
-  background: linear-gradient(145deg, #f08a4b, #d45d20);
+  background: linear-gradient(145deg, #ff8a3d, #e05600);
   box-shadow: 0 16px 38px rgba(212, 93, 32, 0.45), inset 0 1px 0 rgba(255,255,255,0.40);
   cursor: pointer;
   display: flex;
@@ -247,7 +249,7 @@ onMounted(scrollToEnd)
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #f08a4b, #d45d20);
+  background: linear-gradient(145deg, #ff8a3d, #e05600);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -305,7 +307,7 @@ onMounted(scrollToEnd)
   color: #fff;
 }
 .bubble.ai { align-self: flex-start; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.16); border-bottom-left-radius: 6px; }
-.bubble.user { align-self: flex-end; background: linear-gradient(135deg, #e86c2c, #c85a1f); border-bottom-right-radius: 6px; box-shadow: 0 8px 20px rgba(232,108,44,0.25); }
+.bubble.user { align-self: flex-end; background: linear-gradient(135deg, #ff6a12, #c85a1f); border-bottom-right-radius: 6px; box-shadow: 0 8px 20px rgba(255,106,18,0.25); }
 .bubble.error { background: rgba(220,38,38,0.18); border-color: rgba(248,113,113,0.35); color: #fecaca; }
 .bubble-source {
   display: inline-block;
@@ -344,16 +346,16 @@ onMounted(scrollToEnd)
   height: 42px;
   border-radius: 50%;
   border: none;
-  background: #e86c2c;
+  background: #ff6a12;
   color: #fff;
   font-size: 18px;
   cursor: pointer;
   flex: 0 0 auto;
 }
 .chat-input button:hover:not(:disabled) {
-  background: #d45d20;
+  background: #e05600;
   transform: translateY(-1px);
-  box-shadow: 0 8px 18px rgba(232, 108, 44, 0.28);
+  box-shadow: 0 8px 18px rgba(255, 106, 18, 0.28);
 }
 .chat-input button:disabled { opacity: 0.45; cursor: default; }
 

@@ -82,7 +82,7 @@ function onClick(event) {
 .password-eye:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(232, 108, 44, 0.50);
+  box-shadow: 0 0 0 4px rgba(255, 106, 18, 0.50);
 }
 .password-eye svg {
   width: 18px;
